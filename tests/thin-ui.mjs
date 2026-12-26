@@ -166,13 +166,21 @@ try {
       [],
       name,
     );
-    if (process.env.PREVIEW && page.viewportSize().width === 1527)
+    if (
+      process.env.PREVIEW &&
+      page.viewportSize().width === Number(process.env.PREVIEW_WIDTH || 1527)
+    )
       await page.screenshot({
         path: process.env.PREVIEW + "/" + name + ".jpg",
         quality: 68,
       });
   };
   for (const [width, height] of [
+    [1024, 288],
+    [1138, 320],
+    [1365, 384],
+    [1707, 480],
+    [1920, 540],
     [1527, 340],
     [2560, 720],
     [2048, 576],
@@ -194,6 +202,16 @@ try {
     await btn("Cancel colour").click();
     await tab("Climate");
     await metrics("Climate");
+    if (height <= 480) {
+      const inset = await page
+        .locator(".unitPower .stateButton")
+        .evaluate(
+          (el) =>
+            el.getBoundingClientRect().top -
+            el.closest(".climateModes").getBoundingClientRect().top,
+        );
+      assert(inset >= 5, "Climate button touches the panel edge at " + width);
+    }
     await page.locator(".equipment button").nth(1).click();
     await metrics("Fan");
     await tab("Security");

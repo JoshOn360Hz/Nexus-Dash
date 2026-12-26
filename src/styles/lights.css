@@ -108,8 +108,9 @@
   content: "";
   position: absolute;
   right: 5px;
-  top: 30%;
-  height: 40%;
+  top: 10%;
+  height: 80%;
+  mask-image: linear-gradient(black 13%, transparent 13% 87%, black 87%);
   width: 4px;
   background: var(--a);
   border-radius: 5px;

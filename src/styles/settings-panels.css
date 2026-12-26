@@ -171,7 +171,7 @@ main .settingsPull {
 .nightTimeline span:last-child {
   text-align: right;
 }
-@media (max-width: 1050px) {
+@media (max-width: 959px), (max-width: 1050px) and (max-aspect-ratio: 5/2) {
   .nightSchedule {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto;
@@ -288,7 +288,7 @@ main .settingsPull {
   color: #151820;
   font-weight: 600;
 }
-@media (max-width: 1050px) {
+@media (max-width: 959px), (max-width: 1050px) and (max-aspect-ratio: 5/2) {
   .weatherPreferences {
     grid-template-columns: 1fr 1fr;
   }
@@ -361,7 +361,7 @@ main .settingsPull {
 .nightSchedule .nightOverview .stateButton {
   min-height: clamp(48px, 10vh, 78px);
 }
-@media (min-width: 1051px) {
+@media (min-width: 1051px), (min-width: 960px) and (min-aspect-ratio: 5/2) {
   .weatherPreferences section {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
