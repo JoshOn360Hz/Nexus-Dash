@@ -14,7 +14,35 @@ Under Settings → Night mode, enable the schedule and set local start and end t
 
 In Weather search for your city, select a result and save. Searches go to Open-Meteo, which also receives the chosen coordinates for forecasts. Manual entry requires a name and coordinates. Weather uses a 15-minute cache. The clock works without network access after a successful production load on HTTPS or loopback. The browser stores a local copy of your settings including photos. Use a trusted display and clear site data before retiring it.
 
-## Raspberry Pi OS
+## Raspberry Pi OS Desktop kiosk with npm
+
+Use 64-bit Raspberry Pi OS Desktop with labwc, Node.js 18 or newer, npm and sudo access. Run as the desktop user, without sudo. For an unattended display, the optional `--autologin` flag enables automatic desktop login for the Pi account. Anyone with physical access can then use that account. Omit it to preserve the existing login policy.
+
+From an existing checkout, run this in the project folder.
+
+```sh
+node install-pi.mjs --autologin
+sudo reboot
+```
+
+For a fresh installation, download the standalone installer once it is published on main. If using a private repository, transfer the script separately and configure Git access on the Pi.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/JoshOn360Hz/Nexus-Dash/main/install-pi.mjs -o /tmp/install-nexus.mjs &&
+node /tmp/install-nexus.mjs --autologin
+```
+
+Reboot after the installer reports success. It checks the script folder, current directory, ~/Nexus-Dash, ~/nexus-dash and ~/Documents/GitHub/Nexus-Dash for the matching Git origin. Use `--dir /absolute/path` to select a different checkout or destination. Existing clones are reused as-is, with no pull, reset or branch changes. A new clone goes into ~/Nexus-Dash by default. An unrelated destination is never replaced.
+
+The installer installs missing Git, Chromium and curl packages, adds a user-local Node 24 runtime if needed, runs the npm production build, and installs the verified camera helper. Internet access is needed during setup. It enables systemd user lingering and a loopback-only Nexus service, then adds a Chromium launcher to ~/.config/labwc/autostart. The browser uses a separate profile and waits for the API to respond. On a new Pi, configure plugins in Settings. Machine-local credentials and the database are excluded from Git.
+
+- Check status with `systemctl --user status nexus.service`.
+- View logs with `journalctl --user -u nexus.service -n 50`.
+- Restart with `systemctl --user restart nexus.service`.
+- After updating the checkout yourself, rerun `node install-pi.mjs` to rebuild and restart.
+- To disable startup, run `systemctl --user disable --now nexus.service` and remove the Nexus kiosk.sh line from ~/.config/labwc/autostart. Restore login settings with raspi-config if needed.
+
+## Raspberry Pi OS with Docker
 
 Use a 64-bit Linux host with Docker Compose. On Home Assistant OS use another Linux host for this deployment. Copy .env.example to .env, restrict its permissions to the service owner and set DISPLAY_PASSWORD to a strong unique secret of at least 12 characters. Set ORIGIN to the exact browser origin including scheme and any nonstandard port, with no trailing slash. Run `docker compose up -d --build`. Check `docker compose ps` and `docker compose logs --tail 50`. The host port binds to loopback. On the same host use a trusted HTTPS reverse proxy with WebSocket support, for example this Caddy configuration.
 

@@ -5,14 +5,15 @@
   "scripts": {
     "build": "tsc && vite build",
     "start": "node --env-file-if-exists=.env server.ts",
-    "test": "node --test test.mjs",
+    "test": "node --test test.mjs tests/installer.test.mjs",
     "dev": "node --env-file-if-exists=.env dev.mjs",
+    "install:pi": "node install-pi.mjs",
     "preview": "node --env-file-if-exists=.env server.ts",
     "typecheck": "tsc --noEmit",
     "test:browser": "node tests/production-check.mjs",
     "test:protect": "node tests/protect-check.mjs",
     "test:edge": "node tests/edge-check.mjs && node tests/accent-check.mjs",
-    "format:check": "prettier --check src server shared tests server.ts test.mjs vite.config.ts",
+    "format:check": "prettier --check src server shared tests install-pi.mjs server.ts test.mjs vite.config.ts",
     "check": "pnpm typecheck && pnpm test && pnpm format:check"
   },
   "dependencies": {
