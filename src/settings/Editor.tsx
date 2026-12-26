@@ -1,6 +1,8 @@
+import { DoorbellSettings } from "./DoorbellSettings";
 import { UpdateBadge, UpdateSettings } from "./UpdateSettings";
 import {
   Download,
+  BellRing,
   Archive,
   Check,
   CloudSun,
@@ -30,6 +32,7 @@ const sections = {
   Timing: Timer,
   Rooms: DoorOpen,
   Plugins: Plug,
+  Doorbell: BellRing,
   Backups: Archive,
   Updates: Download,
 };
@@ -132,6 +135,7 @@ export function Editor({
             dirty={JSON.stringify(c) !== JSON.stringify(initial)}
           />
         )}
+        {page === "Doorbell" && <DoorbellSettings {...{ s, c, set }} />}
         {page === "Backups" && <BackupSettings {...{ c, set, notify, open }} />}
       </div>
     </div>

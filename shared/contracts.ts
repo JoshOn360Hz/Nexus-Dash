@@ -72,6 +72,13 @@ export const config = z
         end: z.iso.time({ precision: -1 }),
       })
       .default({ enabled: false, start: "22:00", end: "07:00" }),
+    doorbell: z
+      .object({
+        popup: z.boolean(),
+        chime: z.boolean(),
+        duration: z.number().int().min(10).max(120),
+      })
+      .default({ popup: true, chime: true, duration: 30 }),
     idle: z.number().int().min(0).max(3600),
     rotate: z.number().int().min(0).max(3600),
     schedule: z
@@ -100,6 +107,7 @@ export function defaults(): Config {
     faces,
     active: faces[0].id,
     night: { enabled: false, start: "22:00", end: "07:00" },
+    doorbell: { popup: true, chime: true, duration: 30 },
     idle: 60,
     rotate: 0,
     schedule: [],
@@ -135,6 +143,9 @@ export type Snapshot = {
   pending?: Action[];
   missed?: Action[];
   cameras?: Camera[];
+  doorbells?: Camera[];
+  bellReady?: boolean;
+  ring?: { id: string; at: number };
   devices: Device[];
   health: Record<string, string>;
 };

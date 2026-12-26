@@ -55,6 +55,25 @@ try {
   await page.getByText("Connected", { exact: true }).first().waitFor();
   await page.getByRole("button", { name: "Home", exact: true }).first().tap();
   await page.locator(".lamp").first().waitFor();
+  await page
+    .locator(".swatchButton svg")
+    .first()
+    .evaluate((icon) => {
+      const style = getComputedStyle(icon);
+      const original = [style.backgroundColor, style.color];
+      icon.style.setProperty("--a", "#00ff00");
+      if (style.color !== original[1] || style.backgroundColor === original[0])
+        throw Error("Accent must only change the bulb background");
+      const background = style.backgroundColor;
+      icon.style.setProperty("--lamp", "#ff0000");
+      if (
+        style.backgroundColor !== background ||
+        style.color !== "rgb(255, 0, 0)"
+      )
+        throw Error("Lamp must only change the bulb colour");
+      icon.style.removeProperty("--lamp");
+      icon.style.removeProperty("--a");
+    });
   for (const [width, height] of [
     [2560, 720],
     [2048, 576],

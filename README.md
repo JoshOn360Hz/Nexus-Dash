@@ -47,6 +47,10 @@ Open **Settings** using the sliders icon in the top right.
 3. **Rooms** — Group your devices and hide any rooms or lights you don’t want on the display.
 4. **Faces, Weather and Night mode** — Choose your clock, widgets and accent colour, set your location and configure the night schedule. Tap **Save**.
 
+### Ring doorbell
+
+Connect Homebridge under **Settings → Plugins**. If your Ring doorbell supports live view in Homebridge Accessories, Nexus automatically adds it to Security. **Settings → Doorbell** shows the event connection and lets you adjust popups, the local chime and dismissal time. Tap **Test chime** to check audio on the display. A browser may require a tap before playing sound. Live video requires the browser to reach the Homebridge WebRTC endpoint on your network.
+
 ### Optional laptop setup
 
 To configure Nexus from your laptop, run this on the laptop, replacing `pi@homebridge.local` with your Pi’s SSH username and hostname.

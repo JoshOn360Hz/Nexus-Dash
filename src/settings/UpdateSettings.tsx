@@ -98,22 +98,20 @@ export function UpdateSettings({ dirty }: { dirty: boolean }) {
         <Icon className={busy ? "syncSpinner" : ""} />
         <h2>{title}</h2>
       </div>
-      <div className="updateVersions">
-        <span>
-          Installed <code>{info.current.slice(0, 8)}</code>
-        </span>
+      <dl className="updateVersions">
+        <dt>Installed</dt>
+        <dd>
+          <code>{info.current.slice(0, 8)}</code>
+        </dd>
         {info.latest && (
-          <span>
-            Latest <code>{info.latest.slice(0, 8)}</code>
-          </span>
+          <>
+            <dt>Latest</dt>
+            <dd>
+              <code>{info.latest.slice(0, 8)}</code>
+            </dd>
+          </>
         )}
-      </div>
-      <small>
-        Checks main every six hours · Manual installation
-        {info.checked
-          ? " · Last checked " + new Date(info.checked).toLocaleString()
-          : ""}
-      </small>
+      </dl>
       {available && info.notes && (
         <div className="updateNotes">
           <strong>Recent changes</strong>

@@ -1,3 +1,4 @@
+import type { Service } from "../doorbells.ts";
 import type { Value } from "../../shared/contracts.ts";
 type Properties = {
   perms?: string[];
@@ -11,7 +12,7 @@ type Characteristic = Properties & {
   canWrite?: boolean;
   props?: Properties;
 };
-type Accessory = {
+type Accessory = Service & {
   uniqueId: string;
   type: string;
   displayName: string;
@@ -22,7 +23,10 @@ type Accessory = {
 };
 import { localName, namedBridge } from "../lan.ts";
 import { device, request, toggle, type Adapter } from "./common.ts";
-export function homebridge(e: Record<string, string>): Adapter {
+export function homebridge(
+  e: Record<string, string>,
+  observe?: (url: string, jwt: string, rows: Service[]) => void,
+): Adapter {
   const bridgeRequest = (
     url: string,
     token: string,
@@ -64,6 +68,7 @@ export function homebridge(e: Record<string, string>): Adapter {
         jwt = "";
         throw err;
       });
+      observe?.(e.HB_URL, jwt, rows);
       return rows
         .filter((x) =>
           [

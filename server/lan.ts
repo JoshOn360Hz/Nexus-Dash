@@ -49,6 +49,7 @@ export async function namedBridge(
   token: string,
   body: unknown,
   method: string,
+  binary = false,
 ) {
   const ip = await localAddress(url.hostname);
   const send = url.protocol === "https:" ? https : http;
@@ -72,6 +73,18 @@ export async function namedBridge(
         if (!res.statusCode || res.statusCode < 200 || res.statusCode >= 300) {
           res.resume();
           fail(Error("Homebridge unavailable"));
+          return;
+        }
+        if (binary) {
+          const chunks: Buffer[] = [];
+          let size = 0;
+          res.on("data", (chunk: Buffer) => {
+            size += chunk.length;
+            if (size > 12000000) res.destroy(Error("Response too large"));
+            else chunks.push(chunk);
+          });
+          res.on("error", fail);
+          res.on("end", () => ok(Buffer.concat(chunks)));
           return;
         }
         let text = "";

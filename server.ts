@@ -28,7 +28,7 @@ const app = Fastify({
   bodyLimit: 12000000,
 });
 await app.register(cookie, { secret: randomBytes(32) });
-await app.register(websocket, { options: { maxPayload: 1024 } });
+await app.register(websocket, { options: { maxPayload: 100000 } });
 await app.register(rate, { global: false });
 const store = createStore(databasePath);
 const { put, display } = store;
@@ -36,15 +36,20 @@ const state: Snapshot = {
   devices: [],
   health: { Gateway: "Disabled" },
 };
+const subscribers = new Set<() => void>();
 const broadcast = () => {
-  for (let s of app.websocketServer.clients)
-    if (s.readyState === 1) s.send(JSON.stringify(state));
+  for (const send of subscribers) send();
 };
 registerAccess(app, origin, port, password);
 registerUpdates(app);
-app.get("/api/events", { websocket: true }, (s) =>
-  s.send(JSON.stringify({ ...state, revision })),
-);
+app.get("/api/events", { websocket: true }, (s) => {
+  const send = () => {
+    if (s.readyState === 1) s.send(JSON.stringify(state));
+  };
+  subscribers.add(send);
+  s.once("close", () => subscribers.delete(send));
+  s.send(JSON.stringify({ ...state, revision }));
+});
 app.get("/api/health", async () => state.health);
 app.get("/api/devices", async () => state.devices);
 const displayParams = z.object({

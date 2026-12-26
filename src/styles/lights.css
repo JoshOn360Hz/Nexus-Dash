@@ -33,7 +33,7 @@
   padding: clamp(12px, 2.9cqh, 24px) clamp(14px, 1.45cqw, 30px);
   gap: clamp(10px, 2.6cqh, 20px);
   --control-size: clamp(48px, min(12cqh, 4.6cqw), 68px);
-  --glow: color-mix(in srgb, var(--lamp) 62%, #fff);
+
   justify-content: space-evenly;
   transition: border-color 0.18s;
 }
@@ -72,12 +72,10 @@
   width: 100%;
   height: 100%;
   padding: 17%;
-  background: color-mix(in srgb, var(--lamp) 26%, #171a24);
-  color: var(--glow);
+  background: color-mix(in srgb, var(--a) 22%, #171a24);
+  color: var(--lamp);
 }
-.isOff .swatchButton {
-  filter: saturate(0.25);
-}
+
 .lamp .dimmer {
   position: relative;
   isolation: isolate;

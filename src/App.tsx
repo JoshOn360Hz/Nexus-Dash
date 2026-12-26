@@ -1,3 +1,4 @@
+import { DoorbellPopup, useDoorbell } from "./security/DoorbellPopup";
 import { UpdateBadge } from "./settings/UpdateSettings";
 import { useClimateCommands } from "./climate/useClimateCommands";
 import { useQuery } from "@tanstack/react-query";
@@ -60,6 +61,7 @@ export function App() {
       : current,
     night = f.template === "Night" && page === "Ambient";
   const { s, sendClimate } = useClimateCommands(snapshot, notify);
+  const bell = useDoorbell(s, c.doorbell, online && !locked);
   let weather = useQuery({
     queryKey: ["weather", c.location, c.lat, c.lon, c.fahrenheit],
     queryFn: () => api("weather?display=" + encodeURIComponent(id)),
@@ -130,7 +132,7 @@ export function App() {
     function key(e: KeyboardEvent) {
       touch();
       if (
-        document.querySelector("dialog.picker[open]") ||
+        document.querySelector("dialog.picker[open],dialog.bellPopup[open]") ||
         locked ||
         modal ||
         (e.target as HTMLElement).closest("[role=slider]") ||
@@ -143,7 +145,7 @@ export function App() {
     }
     let timer = setInterval(() => {
       if (
-        document.querySelector("dialog.picker[open]") ||
+        document.querySelector("dialog.picker[open],dialog.bellPopup[open]") ||
         locked ||
         modal ||
         page === "Security" ||
@@ -218,6 +220,8 @@ export function App() {
           />
         ) : page === "Security" ? (
           <Security
+            bells={online ? s.doorbells : []}
+            paused={!!bell.camera}
             display={id}
             setup={() =>
               open(
@@ -262,6 +266,13 @@ export function App() {
           )
         ) : null}
       </div>
+      {bell.camera && (
+        <DoorbellPopup
+          camera={bell.camera}
+          key={bell.camera.id}
+          dismiss={bell.dismiss}
+        />
+      )}
       <Navigation page={page} go={go} />
       <dialog
         ref={dialog}

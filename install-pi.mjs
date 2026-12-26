@@ -142,7 +142,7 @@ WantedBy=default.target
 export function kioskLauncher() {
   return `#!/bin/sh
 until curl -fsS --max-time 3 ${endpoint}/api/ping >/dev/null 2>&1; do sleep 2; done
-exec chromium --kiosk --app="${endpoint}/" --password-store=basic --no-first-run --no-default-browser-check --noerrdialogs --user-data-dir="$HOME/.local/share/nexus/chromium"
+exec chromium --kiosk --app="${endpoint}/" --password-store=basic --no-first-run --autoplay-policy=no-user-gesture-required --no-default-browser-check --noerrdialogs --user-data-dir="$HOME/.local/share/nexus/chromium"
 `;
 }
 

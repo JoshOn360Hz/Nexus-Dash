@@ -1,3 +1,5 @@
+import { registerDoorbells } from "./doorbells.ts";
+import { homebridge } from "./providers/homebridge.ts";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import {
@@ -75,9 +77,11 @@ export function createDeviceManager(
       .send(convert ? compatibleVideo(stream, abort.signal) : stream);
   });
 
+  const doorbells = registerDoorbells(app, state, broadcast);
   const sync = reconciliation(state, broadcast, refresh);
   function activate(id: Plugin) {
     sync.clear(id);
+    if (id === "HB") doorbells.reset();
     const { enabled, values } = settings(id);
     clearInterval(timers.get(id));
     refresh.delete(id);
@@ -93,7 +97,12 @@ export function createDeviceManager(
       : "Disabled";
     broadcast();
     if (!enabled || id === "Gateway") return;
-    const a = createAdapters(values).find((x) => x.name === id)!;
+    const a: (typeof adapters)[number] =
+      id === "HB"
+        ? homebridge(values, (url, jwt, rows) => {
+            if (adapters.includes(a)) doorbells.sync(url, jwt, rows);
+          })
+        : createAdapters(values).find((x) => x.name === id)!;
     adapters.push(a);
     let pending: Promise<void> | undefined;
     async function read() {

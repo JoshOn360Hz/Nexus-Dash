@@ -1,3 +1,4 @@
+import { DoorbellVideo } from "./DoorbellVideo";
 import {
   ArrowLeft,
   ArrowRight,
@@ -14,12 +15,16 @@ import { GatewayVideo } from "./GatewayVideo";
 import { ProtectVideo } from "./ProtectVideo";
 
 export function Security({
+  bells = [],
+  paused,
   display,
   ready,
   setup,
   list,
   status,
 }: {
+  bells?: Camera[];
+  paused?: boolean;
   ready: boolean;
   setup: () => void;
   display: string;
@@ -37,12 +42,13 @@ export function Security({
   const [mute, set] = useState(true),
     [page, setPage] = useState(0);
   const direct = !!status && status !== "Disabled";
-  const rows = direct
+  const base = direct
     ? list || []
     : ready
       ? cameras.map((name, i) => ({ id: String(i), name, online: true }))
       : [];
 
+  const rows = [...base, ...bells];
   const saved = rows.findIndex((c) => c.id === selected);
   const i =
     saved >= 0
@@ -64,6 +70,9 @@ export function Security({
     }
   }
   function feed(k: number) {
+    if (paused) return null;
+    if (k >= base.length)
+      return <DoorbellVideo key={rows[k].id} id={rows[k].id} muted={mute} />;
     return direct ? (
       <ProtectVideo key={rows[k].id} camera={rows[k]} focus muted={mute} />
     ) : (
@@ -145,7 +154,11 @@ export function Security({
                   aria-label={"View " + rows[k].name}
                   onClick={() => pick(rows[k].id)}
                 >
-                  <CameraPreview camera={rows[k]} direct={direct} />
+                  <CameraPreview
+                    camera={rows[k]}
+                    direct={direct}
+                    bell={k >= base.length}
+                  />
                   <span>
                     <b>{rows[k].name}</b>
                     <ChevronRight />
@@ -162,9 +175,11 @@ export function Security({
 
 function CameraPreview({
   camera,
+  bell,
   direct,
 }: {
   camera: Camera;
+  bell: boolean;
   direct: boolean;
 }) {
   const [stamp, refresh] = useState(Date.now);
@@ -174,21 +189,31 @@ function CameraPreview({
     const update = () => {
       if (!document.hidden) refresh(Date.now());
     };
-    const timer = window.setInterval(update, 5000);
+    const timer = window.setInterval(update, bell ? 60000 : 5000);
     document.addEventListener("visibilitychange", update);
     return () => {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", update);
     };
-  }, [camera.online]);
-  const path = direct ? "/api/protect/snapshot/" : "/api/feed/snapshot/";
+  }, [camera.online, bell]);
+  const path = bell
+    ? "/api/doorbells/"
+    : direct
+      ? "/api/protect/snapshot/"
+      : "/api/feed/snapshot/";
   return (
     <div className="feed">
       {camera.online && (
         <img
           alt=""
           hidden={failed}
-          src={path + encodeURIComponent(camera.id) + "?t=" + stamp}
+          src={
+            path +
+            encodeURIComponent(camera.id) +
+            (bell ? "/snapshot" : "") +
+            "?t=" +
+            stamp
+          }
           onLoad={() => fail(false)}
           onError={() => fail(true)}
         />

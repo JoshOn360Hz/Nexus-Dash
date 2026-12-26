@@ -50,6 +50,12 @@ try {
   await button("Check now").tap();
   await button("Install update").tap();
   await page.locator(".rail .updateBadge").waitFor();
+  const columns = await page
+    .locator(".updateVersions code")
+    .evaluateAll((rows) => rows.map((r) => r.getBoundingClientRect().left));
+  assert.equal(columns.length, 2);
+  assert.equal(columns[0], columns[1]);
+  assert.equal(await page.getByText(/Checks main|Last checked/).count(), 0);
   await button("Cancel").tap();
   assert.deepEqual(actions, ["check"]);
   for (const [width, height] of [
