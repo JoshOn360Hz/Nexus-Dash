@@ -23,8 +23,10 @@ try {
     [1440, 900],
   ]) {
     await page.setViewportSize({ width, height });
-    for (let p of ["Home", "Climate", "Security", "Weather", "Ambient"]) {
-      await click(p);
+    for (let p of ["Lights", "Climate", "Security", "Home", "Weather"]) {
+      if (p === "Weather") await page.keyboard.press("ArrowLeft");
+      else await click(p);
+      await page.waitForTimeout(420);
       console.log(
         width,
         p,
@@ -36,6 +38,8 @@ try {
           ]),
       );
     }
+    await click("Back to Home");
+    await page.waitForTimeout(420);
   }
   await page.setViewportSize({ width: 2048, height: 576 });
   await click("Settings");

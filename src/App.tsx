@@ -1,3 +1,4 @@
+import { usePages, PageDeck } from "./components/PageDeck";
 import { DoorbellPopup, useDoorbell } from "./security/DoorbellPopup";
 import { UpdateBadge } from "./settings/UpdateSettings";
 import { useClimateCommands } from "./climate/useClimateCommands";
@@ -11,6 +12,7 @@ import { backdrop, theme } from "./ambient/theme";
 import { Climate } from "./climate/Climate";
 import {
   Navigation,
+  WeatherBack,
   PageButtons,
   pages,
   rotatingPages,
@@ -21,7 +23,7 @@ import { useConnection } from "./lib/useConnection";
 import { useGestures } from "./lib/useGestures";
 import { useTime } from "./lib/useTime";
 import { visible } from "./lib/visible";
-import { Home } from "./lights/Home";
+import { Lights } from "./lights/Lights";
 import { Security } from "./security/Security";
 import { Editor } from "./settings/Editor";
 import { Forecast } from "./weather/Forecast";
@@ -38,8 +40,10 @@ function cached() {
   }
 }
 export function App() {
+  const { page, nearby, dragging, show, preview } = usePages(
+    setupProtect ? "Security" : "Home",
+  );
   let [c, set] = useState(cached),
-    [page, show] = useState(setupProtect ? "Security" : "Ambient"),
     [modal, open] = useState(setupProtect ? "Protect" : ""),
     [msg, notify] = useState(""),
     [scheduled, switchTo] = useState(""),
@@ -59,7 +63,7 @@ export function App() {
   let f = afterDark(c.night, t.toTimeString().slice(0, 5))
       ? { ...current, template: "Night" as const, position: "Center" as const }
       : current,
-    night = f.template === "Night" && page === "Ambient";
+    night = f.template === "Night" && page === "Home";
   const { s, sendClimate } = useClimateCommands(snapshot, notify);
   const bell = useDoorbell(s, c.doorbell, online && !locked);
   let weather = useQuery({
@@ -105,7 +109,8 @@ export function App() {
     open("");
   }
   function step(n: number) {
-    go(pages[(pages.indexOf(page) + n + pages.length) % pages.length]);
+    const next = pages[pages.indexOf(page) + n];
+    if (next) go(next);
   }
   useEffect(() => {
     if (!msg) return;
@@ -141,7 +146,7 @@ export function App() {
         return;
       if (e.key === "ArrowRight") step(1);
       if (e.key === "ArrowLeft") step(-1);
-      if (e.key === "Escape") go("Ambient");
+      if (e.key === "Escape") go("Home");
     }
     let timer = setInterval(() => {
       if (
@@ -149,11 +154,12 @@ export function App() {
         locked ||
         modal ||
         page === "Security" ||
+        dragging ||
         document.hidden
       )
         return;
       let elapsed = (Date.now() - last.current) / 1000;
-      if (c.idle && elapsed >= c.idle && page !== "Ambient") go("Ambient");
+      if (c.idle && elapsed >= c.idle && page !== "Home") go("Home");
       else if (
         c.rotate &&
         elapsed >= c.rotate &&
@@ -173,9 +179,14 @@ export function App() {
       window.removeEventListener("keydown", key);
       window.removeEventListener("pointerdown", touch);
     };
-  }, [c, page, modal, locked, night]);
-  const ambient = page === "Ambient";
-  const gestures = useGestures(ambient, !!modal || locked, step, open);
+  }, [c, page, modal, locked, night, dragging]);
+  const gestures = useGestures(
+    page === "Home",
+    !!modal || locked || !!bell.camera,
+    step,
+    open,
+    preview,
+  );
   return (
     <main
       className={
@@ -184,88 +195,102 @@ export function App() {
       style={
         {
           "--a": night ? "#ac5447" : f.accent,
-          backgroundImage: ambient ? backdrop(f) : "none",
         } as CSSProperties
       }
       {...gestures}
     >
-      <header className={ambient ? "" : "screenHeader"}>
-        {!ambient && <h2>{page}</h2>}
-        <div className="ml-auto row">
-          <button
-            className="status"
-            onClick={() => (online ? open("Plugins") : reconnect())}
-          >
-            <i className={online ? "live" : ""} />
-            {online ? "Connected" : "Offline · Retry"}
-          </button>
-          <button aria-label="Settings" onClick={() => open("Settings")}>
-            <SlidersHorizontal />
-            <UpdateBadge online={online} />
-          </button>
-        </div>
-      </header>
-      <div
-        key={page}
-        className={"content " + (ambient ? "ambient" : "screen " + page)}
-      >
-        {ambient ? (
-          <FaceView {...{ f, s: visible(s, c), w, go, online }} />
-        ) : page === "Weather" ? (
-          <Forecast
-            w={w}
-            location={c.location}
-            setup={() => open("Weather")}
-            retry={() => weather.refetch()}
-          />
-        ) : page === "Security" ? (
-          <Security
-            bells={online ? s.doorbells : []}
-            paused={!!bell.camera}
-            display={id}
-            setup={() =>
-              open(
-                s.health.Protect === "Disabled" &&
-                  s.health.Gateway === "Configured"
-                  ? "Gateway"
-                  : "Protect",
-              )
-            }
-            list={s.cameras}
-            status={online ? s.health.Protect : "Server offline"}
-            ready={online && s.health.Gateway === "Configured"}
-          />
-        ) : page === "Climate" ? (
-          online ? (
-            <Climate
-              sendClimate={sendClimate}
-              s={visible(s, c)}
-              notify={notify}
-              rooms={() => open("Rooms")}
-              add={() => open("SB")}
-            />
-          ) : (
-            <h2>Offline · reconnect to control climate</h2>
-          )
-        ) : page === "Home" ? (
-          online ? (
-            <Home
-              colours={c.colours}
-              saveColours={async (colours) => {
-                const next = await api(path, { ...c, colours }, "PUT");
-                apply(config.parse(next));
-              }}
-              settings={(k) => open(k || "Plugins")}
-              s={visible(s, c)}
-              rooms={() => open("Rooms")}
-              connected={s.devices.length > 0}
-              notify={notify}
-            />
-          ) : (
-            <h2>Offline · reconnect to control devices</h2>
-          )
-        ) : null}
-      </div>
+      <PageDeck {...{ page, nearby, dragging }} background={backdrop(f)}>
+        {(page, active) => {
+          const ambient = page === "Home";
+          return (
+            <>
+              <header className={ambient ? "" : "screenHeader"}>
+                {page === "Weather" && <WeatherBack go={go} />}
+                {!ambient && <h2>{page}</h2>}
+                <div className="ml-auto row">
+                  <button
+                    className="status"
+                    onClick={() => (online ? open("Plugins") : reconnect())}
+                  >
+                    <i className={online ? "live" : ""} />
+                    {online ? "Connected" : "Offline · Retry"}
+                  </button>
+                  <button
+                    aria-label="Settings"
+                    onClick={() => open("Settings")}
+                  >
+                    <SlidersHorizontal />
+                    <UpdateBadge online={online} />
+                  </button>
+                </div>
+              </header>
+              <div
+                key={page}
+                className={
+                  "content " + (ambient ? "ambient" : "screen " + page)
+                }
+              >
+                {ambient ? (
+                  <FaceView {...{ f, s: visible(s, c), w, go, online }} />
+                ) : page === "Weather" ? (
+                  <Forecast
+                    w={w}
+                    location={c.location}
+                    setup={() => open("Weather")}
+                    retry={() => weather.refetch()}
+                  />
+                ) : page === "Security" ? (
+                  <Security
+                    bells={online ? s.doorbells : []}
+                    paused={!active || !!bell.camera}
+                    display={id}
+                    setup={() =>
+                      open(
+                        s.health.Protect === "Disabled" &&
+                          s.health.Gateway === "Configured"
+                          ? "Gateway"
+                          : "Protect",
+                      )
+                    }
+                    list={s.cameras}
+                    status={online ? s.health.Protect : "Server offline"}
+                    ready={online && s.health.Gateway === "Configured"}
+                  />
+                ) : page === "Climate" ? (
+                  online ? (
+                    <Climate
+                      sendClimate={sendClimate}
+                      s={visible(s, c)}
+                      notify={notify}
+                      rooms={() => open("Rooms")}
+                      add={() => open("SB")}
+                    />
+                  ) : (
+                    <h2>Offline · reconnect to control climate</h2>
+                  )
+                ) : page === "Lights" ? (
+                  online ? (
+                    <Lights
+                      colours={c.colours}
+                      saveColours={async (colours) => {
+                        const next = await api(path, { ...c, colours }, "PUT");
+                        apply(config.parse(next));
+                      }}
+                      settings={(k) => open(k || "Plugins")}
+                      s={visible(s, c)}
+                      rooms={() => open("Rooms")}
+                      connected={s.devices.length > 0}
+                      notify={notify}
+                    />
+                  ) : (
+                    <h2>Offline · reconnect to control devices</h2>
+                  )
+                ) : null}
+              </div>
+            </>
+          );
+        }}
+      </PageDeck>
       {bell.camera && (
         <DoorbellPopup
           camera={bell.camera}

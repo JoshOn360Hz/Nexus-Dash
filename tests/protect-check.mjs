@@ -199,7 +199,7 @@ try {
   await p.reload();
   await click("Security");
   assert.equal(await p.locator(".watchTitle h2").innerText(), target);
-  await click("Ambient");
+  await click("Home");
   console.log("Protect playback passed");
 } catch (e) {
   console.log((await p.locator("body").innerText()).slice(-500));

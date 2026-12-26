@@ -40,6 +40,8 @@ sudo reboot
 
 ## Set up your dashboard
 
+Swipe right from **Home** to open Weather. Swipe left or tap the Home arrow to return. Swipe left from Home to move through **Lights**, **Climate** and **Security**.
+
 Open **Settings** using the sliders icon in the top right.
 
 1. **Plugins** — Choose Homebridge, Home Assistant or SwitchBot, enter your connection details, tap **Test connection**, then **Save & enable**.

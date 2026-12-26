@@ -29,7 +29,7 @@ try {
   await p.goto("http://localhost:5173/?display=palette-test");
   const click = (n) =>
     p.getByRole("button", { name: n, exact: true }).first().click();
-  await click("Home");
+  await click("Lights");
   await p.locator(".lamp").first().waitFor();
   await p.locator("header .status").hover();
   assert.equal(
@@ -44,7 +44,7 @@ try {
   await p.getByRole("button", { name: "Remove", exact: true }).waitFor();
   await p.waitForTimeout(300);
   await p.reload();
-  await click("Home");
+  await click("Lights");
   await p.locator(".swatchButton").nth(1).click();
   await click("Use #B857ED");
   await click("Remove");

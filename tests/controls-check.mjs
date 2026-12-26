@@ -30,7 +30,7 @@ try {
         ),
     );
   };
-  await click("Home");
+  await click("Lights");
   await p.locator(".lamp").first().waitFor();
   await logLayout("lights");
   await p.locator(".swatchButton").first().click();
@@ -62,7 +62,7 @@ try {
     await p.getByRole("heading", { name: "SwitchBot" }).waitFor();
     await click("Close");
   }
-  await click("Home");
+  await click("Lights");
   await click("Manage rooms");
   await p.locator(".assignment input").first().fill("Office");
   await logLayout("rooms");
@@ -70,7 +70,7 @@ try {
   await click("Save");
   await p.locator("dialog[open]").waitFor({ state: "hidden" });
   await p.reload();
-  await click("Home");
+  await click("Lights");
   await click("Manage rooms");
   await p.getByText("Office · Hidden").waitFor();
   console.log("Room hiding persisted");

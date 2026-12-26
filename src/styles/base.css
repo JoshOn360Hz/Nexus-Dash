@@ -46,7 +46,6 @@ main {
 .Night footer {
   opacity: 0.4;
 }
-main::before,
 .preview:before {
   content: "";
   position: absolute;
@@ -58,7 +57,6 @@ main::before,
 .Light:before {
   opacity: 0.65;
 }
-main:has(.Photo):before,
 .preview:has(.Photo):before {
   opacity: 0.45;
 }
@@ -175,7 +173,6 @@ i {
   min-height: 0;
   overflow: auto;
   scrollbar-width: thin;
-  animation: enter 0.2s;
 }
 @keyframes enter {
   from {

@@ -53,7 +53,7 @@ try {
   );
   await page.goto("http://127.0.0.1:4317/");
   await page.getByText("Connected", { exact: true }).first().waitFor();
-  await page.getByRole("button", { name: "Home", exact: true }).first().tap();
+  await page.getByRole("button", { name: "Lights", exact: true }).first().tap();
   await page.locator(".lamp").first().waitFor();
   await page
     .locator(".swatchButton svg")

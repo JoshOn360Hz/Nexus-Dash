@@ -291,9 +291,6 @@
   }
 }
 @media (max-width: 680px) {
-  nav button {
-    width: 18vw !important;
-  }
   nav button span {
     font-size: 0.69rem !important;
   }

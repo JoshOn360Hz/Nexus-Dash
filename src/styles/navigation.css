@@ -1,0 +1,169 @@
+.pageDeck {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+.pagePane {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  transform: translate3d(calc(var(--side) * 100% + var(--pull, 0px)), 0, 0);
+  transition: transform 0.36s cubic-bezier(0.2, 0.8, 0.2, 1);
+  isolation: isolate;
+}
+.pagePane::before,
+.pagePane::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100dvh;
+  pointer-events: none;
+  z-index: -1;
+}
+.pagePane::before {
+  background: var(--bg) center/cover;
+  background-image: var(
+    --wallpaper,
+    radial-gradient(ellipse at 15% -20%, #63749320, transparent 60%)
+  );
+}
+.pagePane::after {
+  background: var(--bg);
+  opacity: 0.18;
+}
+.Light .pagePane::after {
+  opacity: 0.65;
+}
+.pagePane:has(.Photo)::after {
+  opacity: 0.45;
+}
+.pageDeck[data-dragging="true"] .pagePane {
+  transition: none;
+}
+.pageDeck[data-dragging="true"] .pagePane:only-child {
+  transform: translateX(clamp(-42px, calc(var(--pull, 0px) * 0.17), 42px));
+}
+.pagePane > .content {
+  animation: none;
+}
+@starting-style {
+  .pageDeck[data-dragging="false"] .pagePane:not([inert]) {
+    transform: translateX(calc(var(--from) * 100%));
+  }
+}
+footer {
+  flex: none;
+  transition:
+    transform 0.3s ease,
+    opacity 0.22s;
+}
+footer[aria-hidden="true"] {
+  transform: translateY(110%);
+  opacity: 0;
+  pointer-events: none;
+}
+.pagePane[data-name="Weather"] {
+  height: 100dvh;
+  bottom: auto;
+}
+header .weatherBack {
+  font-size: 1rem;
+  gap: 0.4rem;
+  padding-inline: 0.8rem;
+  border-radius: 2rem;
+  background: var(--soft);
+}
+header .weatherBack svg {
+  pointer-events: none;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+header:has(.weatherBack) {
+  gap: 0.9rem;
+}
+footer nav {
+  --pad: 0.35rem;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--tabs), minmax(0, 1fr));
+  width: min(94vw, 40rem);
+  padding: var(--pad);
+  gap: 0;
+  isolation: isolate;
+}
+footer nav::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: var(--pad) auto var(--pad) var(--pad);
+  width: calc((100% - 2 * var(--pad)) / var(--tabs));
+  border-radius: 999px;
+  background: var(--a);
+  transform: translate3d(
+    calc(clamp(0, var(--tab) + var(--progress, 0), var(--tabs) - 1) * 100%),
+    0,
+    0
+  );
+  transition:
+    transform 0.36s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.2s;
+}
+main:has(.pageDeck[data-dragging="true"]) footer nav::before {
+  transition: none;
+}
+footer nav button,
+footer nav button[aria-pressed="true"] {
+  background: transparent;
+  box-shadow: none;
+  padding-inline: 0.25rem;
+  transition: color 0.23s ease;
+  width: 100%;
+  font-weight: 550;
+}
+footer nav button svg {
+  pointer-events: none;
+  transition: transform 0.24s;
+}
+footer nav button:active svg {
+  transform: scale(0.87);
+}
+footer .dots i {
+  transition:
+    width 0.28s,
+    background-color 0.28s,
+    opacity 0.28s;
+}
+@media (max-width: 960px) {
+  footer nav button:not([aria-pressed="true"]) span,
+  footer nav button span {
+    display: inline;
+  }
+}
+@media (max-width: 680px) {
+  footer nav button {
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  header .weatherBack span {
+    display: none;
+  }
+  header:has(.weatherBack) .row {
+    margin-left: auto;
+    margin-right: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pagePane,
+  footer,
+  footer nav::before,
+  footer nav button,
+  footer .dots i {
+    transition: none;
+  }
+}
+
+/* The nearest scrolling container decides whether the browser takes a swipe. */
+:where(.pagePane, .pagePane *) {
+  touch-action: pan-y;
+}

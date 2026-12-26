@@ -13,7 +13,7 @@ import { marks } from "../settings/pluginIcons";
 import { Light } from "./Light";
 import { LightGroupPower } from "./LightGroupPower";
 
-export function Home({
+export function Lights({
   colours,
   saveColours,
   rooms,
@@ -36,7 +36,7 @@ export function Home({
       <div className="homeIntro">
         <div className="welcome">
           <div className="eyebrow">
-            <HousePlug /> Home controls
+            <HousePlug /> Lighting controls
           </div>
           <h2>Connect your home</h2>
           <p>

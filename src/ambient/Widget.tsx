@@ -55,7 +55,7 @@ export function Widget({
     ],
     Lights: [
       Lightbulb,
-      "Home",
+      "Lights",
       name,
       light.length ? light.filter((d) => d.state.Power).length + " on" : "—",
     ],

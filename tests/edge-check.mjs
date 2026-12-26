@@ -49,10 +49,10 @@ try {
         assert(result.every(([x, y]) => x <= 1 && y <= 1));
       };
       await p.getByText("Connected", { exact: true }).first().waitFor();
-      await metrics("Ambient", ".content");
-      await tap("Home");
+      await metrics("Home", ".content");
+      await tap("Lights");
       await p.locator(".lamp").first().waitFor();
-      await metrics("Home", ".content,.lampGrid");
+      await metrics("Lights", ".content,.lampGrid");
       await p.locator(".swatchButton").first().tap();
       const dlg = p.locator(".colourPanel[open]");
       await dlg.locator(".savedColours button").first().tap();
@@ -96,9 +96,11 @@ try {
       await metrics("AC", ".content,.climateDesk,.climateModes");
       await p.locator(".equipment button").last().tap();
       await metrics("Purifier", ".content,.climateDesk,.climateModes");
-      await tap("Weather");
+      await tap("Home");
+      await p.keyboard.press("ArrowLeft");
       await p.waitForTimeout(300);
       await metrics("Weather", ".content,.weatherDesk,.week");
+      await tap("Back to Home");
       await tap("Security");
       await metrics("Security", ".content,.watchDesk,.watchPanel,.watchStrip");
       await tap("Settings");
