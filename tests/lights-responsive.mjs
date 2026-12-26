@@ -75,7 +75,7 @@ try {
       icon.style.removeProperty("--a");
     });
   for (const [width, height] of [
-    [2560, 720],
+    [2560,720],[1527,340],[1920,400],[1280,320],[1600,480],
     [2048, 576],
     [1920, 1080],
     [1440, 900],
@@ -133,7 +133,7 @@ try {
     assert.equal(result.count, 6);
     assert.equal(result.outside, 0);
     assert(result.overflow <= 1);
-    if (width >= 1280 && height >= 576) assert(result.scroll <= 1);
+    if (width >= 1280 && (height >= 576 || width/height >= 2.5)) assert(result.scroll <= 1);
     await page.locator(".lamp").last().scrollIntoViewIfNeeded();
     assert(
       await page

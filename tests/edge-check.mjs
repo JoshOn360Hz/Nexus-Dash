@@ -100,7 +100,7 @@ try {
       await p.keyboard.press("ArrowLeft");
       await p.waitForTimeout(300);
       await metrics("Weather", ".content,.weatherDesk,.week");
-      await tap("Back to Home");
+      await p.keyboard.press("ArrowRight");
       await tap("Security");
       await metrics("Security", ".content,.watchDesk,.watchPanel,.watchStrip");
       await tap("Settings");

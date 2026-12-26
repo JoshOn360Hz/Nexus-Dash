@@ -1,7 +1,7 @@
+import {CameraCarousel,useCameraCarousel} from "./CameraCarousel";
 import { DoorbellVideo } from "./DoorbellVideo";
 import {
-  ArrowLeft,
-  ArrowRight,
+
   Cctv,
   ChevronRight,
   PlugZap,
@@ -39,8 +39,8 @@ export function Security({
       return "";
     }
   });
-  const [mute, set] = useState(true),
-    [page, setPage] = useState(0);
+  const [mute, set] = useState(true);
+  const carousel=useCameraCarousel();
   const direct = !!status && status !== "Disabled";
   const base = direct
     ? list || []
@@ -58,8 +58,6 @@ export function Security({
           rows.findIndex((c) => c.online),
         );
   const others = rows.map((_, k) => k).filter((k) => k !== i);
-  const pages = Math.max(1, Math.ceil(others.length / 3));
-  const current = Math.min(page, pages - 1);
   function pick(id: string) {
     select(id);
     set(true);
@@ -96,6 +94,21 @@ export function Security({
       </div>
     );
 
+  const controls=<>           <button
+            aria-label={mute ? "Unmute" : "Mute"}
+            onClick={() => set(!mute)}
+          >
+            {mute ? <VolumeX /> : <Volume2 />}
+          </button>
+          <button
+            aria-label={direct ? "Manage Protect" : "Manage gateway"}
+            onClick={setup}
+          >
+            <SlidersHorizontal />
+          </button>
+ </>;
+  const preview=(k:number)=><CameraPreview camera={rows[k]} direct={direct} bell={k>=base.length}/>;
+  if(carousel)return <CameraCarousel rows={rows} selected={i} pick={pick} live={feed(i)} controls={controls} preview={preview}/>;
   return (
     <div className="watchDesk">
       <div className="watchMain">{feed(i)}</div>
@@ -108,57 +121,21 @@ export function Security({
             </small>
             <h2>{rows[i].name}</h2>
           </div>
-          <button
-            aria-label={mute ? "Unmute" : "Mute"}
-            onClick={() => set(!mute)}
-          >
-            {mute ? <VolumeX /> : <Volume2 />}
-          </button>
-          <button
-            aria-label={direct ? "Manage Protect" : "Manage gateway"}
-            onClick={setup}
-          >
-            <SlidersHorizontal />
-          </button>
+          {controls}
         </div>
         {others.length > 0 && (
           <>
             <div className="watchNav">
               <strong>Other cameras</strong>
-              {pages > 1 && (
-                <>
-                  <button
-                    aria-label="Previous cameras"
-                    disabled={!current}
-                    onClick={() => setPage(current - 1)}
-                  >
-                    <ArrowLeft />
-                  </button>
-                  <small>
-                    {current + 1} / {pages}
-                  </small>
-                  <button
-                    aria-label="Next cameras"
-                    disabled={current === pages - 1}
-                    onClick={() => setPage(current + 1)}
-                  >
-                    <ArrowRight />
-                  </button>
-                </>
-              )}
             </div>
             <div className="watchStrip">
-              {others.slice(current * 3, current * 3 + 3).map((k) => (
+              {others.map((k) => (
                 <button
                   key={rows[k].id}
                   aria-label={"View " + rows[k].name}
                   onClick={() => pick(rows[k].id)}
                 >
-                  <CameraPreview
-                    camera={rows[k]}
-                    direct={direct}
-                    bell={k >= base.length}
-                  />
+                  {preview(k)}
                   <span>
                     <b>{rows[k].name}</b>
                     <ChevronRight />

@@ -76,7 +76,7 @@ try {
       widths.map((w) => w[0]),
       tools[0],
     );
-    await click("Close");
+    await click("Back to dashboard");
     await p.locator(".equipment button").first().click();
   }
 } finally {

@@ -68,7 +68,7 @@ try {
   await page.waitForTimeout(420);
   await page.setViewportSize({ width: 390, height: 844 });
   await swipe(140);
-  await page.getByRole("button", { name: "Back to Home" }).tap();
+  await swipe(-140);
   await page.waitForTimeout(420);
   assert.equal(await active.getAttribute("data-name"), "Home");
   assert((await nav.boundingBox()).width <= 390);

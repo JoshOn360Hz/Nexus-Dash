@@ -170,8 +170,8 @@ try {
   await p.getByText(/Found 5/).waitFor();
   await click("Save & enable");
   await p.getByText("Plugin enabled").waitFor();
-  await click("Close");
-  await p.locator(".watchStrip button").first().waitFor();
+  await click("Back to dashboard");
+  await p.locator("button.cameraCard").first().waitFor();
   await p.waitForTimeout(4000);
   console.log(
     "streams",
@@ -181,15 +181,15 @@ try {
       .locator("video")
       .evaluateAll((xs) => xs.map((x) => [x.currentTime, x.error?.message])),
   );
-  assert.equal(created.filter((x) => x === "low").length, 3);
+  assert.equal(await p.locator("video").count(),1);
   assert(
     await p
       .locator("video")
       .evaluateAll((xs) => xs.every((x) => x.currentTime > 0)),
   );
-  await click("Next cameras");
-  const target = await p.locator(".watchStrip b").first().innerText();
-  await p.locator(".watchStrip button").first().click();
+
+  const target = await p.locator("button.cameraCard b").first().innerText();
+  await p.locator("button.cameraCard").first().click();
   await p.waitForTimeout(2300);
   assert(created.includes("high"));
   assert(

@@ -329,8 +329,8 @@ nav button {
 }
 .dots {
   position: absolute;
-  transform: translateY(6px);
-  bottom: 0;
+  display:flex;pointer-events:none;
+  bottom: max(12px,2vh);
   gap: 8px;
   background: none;
 }

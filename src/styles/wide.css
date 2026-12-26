@@ -1,0 +1,102 @@
+/* The top edge owns downward gestures, even over a scrollable page. */
+.pagePane header,.pagePane header * {touch-action:none}
+dialog:has(>.preferences) {
+  width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;
+  margin:0;padding:0;border:0;border-radius:0;
+}
+dialog[open]:has(>.preferences){animation:settingsDown .3s cubic-bezier(.18,.85,.2,1)}
+@keyframes settingsDown{from{transform:translateY(-100%)}to{transform:translateY(0)}}
+.preferences .toolbar {position:relative;touch-action:none;justify-content:space-between}
+.preferences .toolbar .settingsGrip {position:absolute;left:50%;transform:translateX(-50%);width:clamp(72px,16vw,200px);height:100%;background:transparent;touch-action:none}
+.settingsGrip span{width:min(60%,82px);height:6px;border-radius:1em;background:var(--muted)}
+.settingsGrip:is(:hover,:focus-visible) span{background:var(--a)}
+@media(min-aspect-ratio:5/2) and (min-width:960px){
+ .pagePane header{padding:1.3vh 2.4vw 0;min-height:clamp(54px,10vh,84px)}
+ .pagePane>.screen{margin:2vh 2.4vw}
+ .preferences .toolbar{padding:.4rem 1.3rem}
+ .preferences .rail{padding:.6rem;gap:.2rem}
+ .preferences .rail button{padding:.5rem .8rem}
+ .settingsBody{padding:1rem 1.35rem}
+ .settingsBody>.stack,.settingsBody .pluginForm{max-width:90vw}
+ dialog.picker:not(.colourPanel){width:min(82vw,68rem)}
+ dialog.picker.slotPicker {width:min(92vw,84rem)}
+ .picker:not(.colourPanel)>div{padding:clamp(10px,2.5vh,24px)}
+ .picker:not(.colourPanel) .row{margin-bottom:.6rem}
+ .picker:not(.numbers) .choices{grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr))}
+ .picker.slotPicker .choices{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .picker .choices button {min-height:clamp(48px,11vh,86px);padding:.4rem .8rem}
+ .picker.numbers .choices{grid-template-columns:repeat(12,minmax(0,1fr))}
+ .picker.colourPanel{width:min(94vw,86rem)}
+ .picker.colourPanel:not(:has(.savedShelf)){width:min(84vw,70rem)}
+ .savedShelf .savedColours{grid-template-columns:repeat(4,1fr)}
+ .climateDesk:has(.equipment button:nth-child(2)){grid-template-columns:minmax(0,36fr) minmax(0,30fr) minmax(0,34fr)}
+ .climateDesk .equipment{
+   grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-rows:100%;
+   gap:1cqw;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;
+ }
+ .climateDesk .equipment:has(button:nth-child(3)){grid-auto-columns:calc(50% - .5cqw)}
+ .climateDesk .equipment button{padding:1cqw;gap:5cqh;scroll-snap-align:start}
+ .equipment .unitName{gap:.45rem;overflow-wrap:anywhere}
+ .equipment .reading{flex-direction:column;align-items:flex-start;gap:.8rem}
+ .equipment .reading strong{font-size:clamp(2rem,min(3.6cqw,19cqh),5rem)}
+ .climateDesk .tempDial{width:min(93cqh,20cqw)}
+ .climateDesk .dialControl button:first-child{left:3%}
+ .climateDesk .dialControl button:last-child{right:3%}
+ .climateDesk .climateModes{padding:1.5cqh 1cqw;gap:1cqh;overflow-y:auto}
+ .climateDesk .modeButtons button{padding:.3em .25em}
+ .climateModes .modeButtons:has(button:nth-child(4):last-child){grid-template-columns:unset;grid-auto-flow:column}
+ .pagePane:has(.lighting){
+   display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);
+   padding:1.3vh 2.4vw 2vh;gap:2vh 1.3vw;align-items:center;
+ }
+ .pagePane:has(.lighting) header,.pagePane:has(.lighting) .Lights,.pagePane .Lights .lighting{display:contents}
+ .pagePane:has(.lighting) header>.row{grid-column:3;grid-row:1}
+ .lighting .lightTools{grid-column:2;grid-row:1;flex-wrap:nowrap}
+ .lighting .lightTools .choice{max-width:20vw;overflow:hidden;white-space:nowrap}
+ .lighting .lampGrid,.lighting>.empty {grid-column:1/-1;grid-row:2;align-self:stretch}
+ .lighting .lampGrid {
+  gap:clamp(8px,1.8vh,18px);overflow:auto;container-type:size;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+ }
+ .lighting .lampGrid:has(.lamp:nth-child(7)){grid-template-columns:repeat(auto-fit,minmax(min(100%,max(17rem,18%)),1fr))}
+ .lighting .lampGrid:not(:has(.lamp:nth-child(3))){grid-template-columns:repeat(auto-fit,minmax(34%,1fr))}
+}
+@container (min-width:900px) and (max-height:300px){
+ .lighting .lampGrid .lamp{--control-size:48px;gap:4px;padding:5px .8rem}
+ .lampTop .stateButton{min-height:48px;padding-inline:.7rem}
+}
+@container (min-width:900px) and (max-height:240px){
+ .lighting .lampGrid .lamp{
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+  grid-template-rows:auto 48px;column-gap:.65rem;row-gap:0;align-items:center;
+  padding:2px .65rem;align-content:center;
+ }
+ .lampTop{display:contents}
+ .lampTop > strong{grid-column:2;grid-row:1;font-size:1rem;line-height:1.3}
+ .lampTop :is(.bulb,.swatchButton){grid-column:1;grid-row:1/3}
+ .lampTop :is(.stateButton,small){grid-column:3;grid-row:1/3;min-width:4.8rem;gap:.3em}
+ .lamp .lampBottom{grid-column:2;grid-row:2}
+ .lamp .dimmer{width:100%;padding:0 .7em;font-size:.9em}
+}
+
+@media(min-aspect-ratio:5/2) and (max-height:480px) and (min-width:960px){
+ footer{padding-bottom:20px}
+ footer .dots{bottom:6px}
+ footer nav button{padding-block:.2rem}
+ .pagePane .screenHeader h2{font-size:1.28rem}
+ .pagePane:has(.lighting) {touch-action:none}
+ .pagePane:has(.lighting) .lightTools{touch-action:none}
+ .climateModes>div>small{display:none}
+ .climateDesk .climateModes{grid-template-rows:repeat(3,minmax(48px,1fr))}
+ .climateDesk .climateModes .modeButtons button{min-height:48px}
+ .climateDesk .equipment .reading{gap:.35rem}
+ .climateDesk .equipment .unitName{font-size:1rem}
+ .climateDesk .tempDial strong{font-size:clamp(1.6rem,14cqh,2.5rem)}
+ .climateDesk .tempDial small{font-size:.8rem}
+ .preferences {grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto minmax(0,1fr)}
+ .preferences .rail{grid-column:1/-1;flex-direction:row;padding:.2rem .65rem;gap:.4rem;justify-content:safe center}
+ .preferences .rail button{padding:.25rem .55rem;gap:.4rem;font-size:.9rem}
+ .preferences .settingsBody{grid-column:1/-1;padding:.6rem 1rem}
+ .preferences .toolbar{padding-block:.2rem}
+ .preferences .toolbar .settingsGrip{height:48px}
+}

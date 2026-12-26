@@ -138,11 +138,7 @@
 dialog:has(> .loginForm) {
   width: min(92vw, 460px);
 }
-dialog:has(> .navSheet) {
-  width: min(92vw, 760px);
-}
-.loginForm,
-.navSheet {
+.loginForm {
   display: grid;
   gap: 1.4rem;
   padding: 0.5rem;
@@ -155,15 +151,6 @@ dialog:has(> .navSheet) {
   background: var(--a);
   color: #131720;
   font-weight: 600;
-}
-.navSheet > div {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.8rem;
-}
-.navSheet button {
-  justify-content: start;
-  min-height: 76px;
 }
 .settingsBody .preview .digits small {
   font-size: 0.23em;
@@ -206,9 +193,7 @@ dialog:has(> .navSheet) {
   padding-inline: 1.65cqw;
 }
 @media (max-width: 660px) {
-  .navSheet > div {
-    grid-template-columns: 1fr;
-  }
+
   .ambient .Studio .weather > small {
     font-size: 0.85em;
   }

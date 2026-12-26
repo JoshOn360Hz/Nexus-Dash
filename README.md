@@ -40,9 +40,9 @@ sudo reboot
 
 ## Set up your dashboard
 
-Swipe right from **Home** to open Weather. Swipe left or tap the Home arrow to return. Swipe left from Home to move through **Lights**, **Climate** and **Security**.
+Swipe right from **Home** to open Weather. Swipe left to return. Swipe left from Home to move through **Lights**, **Climate** and **Security**.
 
-Open **Settings** using the sliders icon in the top right.
+Swipe down from the top edge or tap the sliders icon to open **Settings**. Save your changes or swipe up on the handle to return.
 
 1. **Plugins** — Choose Homebridge, Home Assistant or SwitchBot, enter your connection details, tap **Test connection**, then **Save & enable**.
 2. **Cameras** — Under **Plugins → UniFi Protect**, enter your console address (for example, `unifi/`) and local Protect API key. Tap **Discover cameras**, verify the certificate fingerprint if prompted, then **Save & enable**.

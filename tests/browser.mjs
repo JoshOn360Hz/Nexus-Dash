@@ -38,7 +38,7 @@ try {
           ]),
       );
     }
-    await click("Back to Home");
+    await page.keyboard.press("ArrowRight");
     await page.waitForTimeout(420);
   }
   await page.setViewportSize({ width: 2048, height: 576 });

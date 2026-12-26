@@ -133,7 +133,7 @@ try {
   assert.equal(await popup.count(), 0);
   assert.equal(stops, 1);
   await page.getByText("Listening via Homebridge").waitFor();
-  await btn("Close").tap();
+  await btn("Back to dashboard").tap();
   await btn("Security").tap();
   await page.locator(".watchMain").getByText("Live", { exact: true }).waitFor();
   assert.equal(starts, 2);

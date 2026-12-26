@@ -60,7 +60,7 @@ try {
   if (await p.locator(".addFan").count()) {
     await p.locator(".addFan").click();
     await p.getByRole("heading", { name: "SwitchBot" }).waitFor();
-    await click("Close");
+    await click("Back to dashboard");
   }
   await click("Lights");
   await click("Manage rooms");

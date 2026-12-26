@@ -7,8 +7,7 @@ export function useConnection(path: string, apply: (data: Config) => void) {
   const [locked, lock] = useState(false),
     [online, connect] = useState(false),
     [s, snapshot] = useState(empty),
-    [retry, restart] = useState(0),
-    [full, max] = useState(false);
+    [retry, restart] = useState(0);
   const version = useRef<string | undefined>(undefined);
   const applyConfig = useEffectEvent(apply);
   useEffect(() => {
@@ -19,11 +18,8 @@ export function useConnection(path: string, apply: (data: Config) => void) {
     function auth() {
       lock(true);
     }
-    function fullscreen() {
-      max(!!document.fullscreenElement);
-    }
+
     window.addEventListener("locked", auth);
-    document.addEventListener("fullscreenchange", fullscreen);
     async function start() {
       try {
         let data = await api(path);
@@ -61,14 +57,13 @@ export function useConnection(path: string, apply: (data: Config) => void) {
       clearTimeout(timer);
       ws?.close();
       window.removeEventListener("locked", auth);
-      document.removeEventListener("fullscreenchange", fullscreen);
     };
   }, [retry, locked, path]);
   return {
     locked,
     online,
     s,
-    full,
+
     reconnect: () => restart((n) => n + 1),
     unlock: () => lock(false),
   };

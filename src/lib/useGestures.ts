@@ -39,6 +39,8 @@ export function useGestures(
       const p = press.current;
       p.block = false;
       const target = e.target as Element;
+      const strip=target.closest(".cameraRail,.equipment");
+      if(strip && strip.scrollWidth>strip.clientWidth)return;
       if (
         blocked ||
         e.button !== 0 ||
@@ -95,7 +97,7 @@ export function useGestures(
       ) {
         p.block = true;
         step(dx < 0 ? 1 : -1);
-      } else if (p.y < 55 && dy > 70) {
+      } else if (p.y < 72 && dy > 55) {
         p.block = true;
         open("Settings");
       }

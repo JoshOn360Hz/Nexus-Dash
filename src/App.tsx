@@ -3,7 +3,7 @@ import { DoorbellPopup, useDoorbell } from "./security/DoorbellPopup";
 import { UpdateBadge } from "./settings/UpdateSettings";
 import { useClimateCommands } from "./climate/useClimateCommands";
 import { useQuery } from "@tanstack/react-query";
-import { Maximize, Minimize, SlidersHorizontal, X } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { type Config, afterDark, config, defaults } from "../shared/contracts";
 import type { WeatherState } from "../shared/weather";
@@ -12,8 +12,8 @@ import { backdrop, theme } from "./ambient/theme";
 import { Climate } from "./climate/Climate";
 import {
   Navigation,
-  WeatherBack,
-  PageButtons,
+
+
   pages,
   rotatingPages,
 } from "./components/Navigation";
@@ -55,7 +55,7 @@ export function App() {
     online,
     s: snapshot,
     reconnect,
-    full,
+
     unlock,
   } = useConnection(path, apply);
   let current =
@@ -89,11 +89,17 @@ export function App() {
       notify("Local cache full");
     }
   }
+  function dismissSettings(){
+    const el=dialog.current;
+    if(!el?.open || matchMedia("(prefers-reduced-motion: reduce)").matches) return open("");
+    const exit=el.animate([{transform:getComputedStyle(el).transform},{transform:"translateY(-100%)"}],{duration:220,easing:"ease-in",fill:"forwards"});
+    exit.onfinish=()=>{open("");exit.cancel()};
+  }
   async function save(data: Config) {
     try {
       apply(await api(path, data, "PUT"));
       switchTo("");
-      open("");
+      dismissSettings();
       notify("Saved");
     } catch {
       notify("Unable to save · check connection and image size");
@@ -205,7 +211,7 @@ export function App() {
           return (
             <>
               <header className={ambient ? "" : "screenHeader"}>
-                {page === "Weather" && <WeatherBack go={go} />}
+
                 {!ambient && <h2>{page}</h2>}
                 <div className="ml-auto row">
                   <button
@@ -299,57 +305,23 @@ export function App() {
         />
       )}
       <Navigation page={page} go={go} />
-      <dialog
+      <dialog aria-label={locked?"Unlock":"Settings"}
         ref={dialog}
         onCancel={(e) => {
           e.preventDefault();
-          if (!locked) open("");
+          if (!locked) dismissSettings();
         }}
       >
         {locked ? (
           <UnlockForm unlock={unlock} notify={notify} />
         ) : (
           modal && (
-            <>
-              {modal === "Navigation" ? (
-                <div className="navSheet">
-                  {" "}
-                  <button
-                    className="close"
-                    aria-label="Close"
-                    onClick={() => open("")}
-                  >
-                    <X />
-                  </button>
-                  <h2>Go to</h2>
-                  <div>
-                    <PageButtons page={page} go={go} />
-                  </div>
-                </div>
-              ) : (
-                <Editor
-                  close={() => open("")}
-                  fullscreen={
-                    <button
-                      className="ml-auto"
-                      aria-label={full ? "Exit fullscreen" : "Fullscreen"}
-                      onClick={() =>
-                        void (
-                          full
-                            ? document.exitFullscreen()
-                            : document.documentElement.requestFullscreen()
-                        ).catch(() => notify("Fullscreen unavailable"))
-                      }
-                    >
-                      {full ? <Minimize /> : <Maximize />}
-                    </button>
-                  }
+            <Editor
+                  close={dismissSettings}
                   initial={c}
                   tab={modal}
                   {...{ save, s, w, online, notify }}
                 />
-              )}
-            </>
           )
         )}
         {msg && msg !== "Saved" && (modal || locked) && <output>{msg}</output>}

@@ -1,9 +1,9 @@
 import {
-  ArrowRight,
+
   House,
   Lightbulb,
   Thermometer,
-  CloudSun,
+
   Cctv,
 } from "lucide-react";
 import type { CSSProperties, PointerEvent } from "react";
@@ -14,8 +14,7 @@ const tabs = {
   Climate: Thermometer,
   Security: Cctv,
 };
-const destinations = { Weather: CloudSun, ...tabs };
-export const pages = Object.keys(destinations);
+export const pages=["Weather",...Object.keys(tabs)];
 export const rotatingPages = Object.keys(tabs).filter(
   (name) => name !== "Security",
 );
@@ -39,38 +38,6 @@ function touchRelease(
     go(name);
 }
 
-export function WeatherBack({ go }: Pick<Props, "go">) {
-  return (
-    <button
-      className="weatherBack"
-      aria-label="Back to Home"
-      onPointerUp={(e) => touchRelease(e, go, "Home")}
-      onClick={() => go("Home")}
-    >
-      <span>Home</span>
-      <ArrowRight />
-    </button>
-  );
-}
-
-export function PageButtons({
-  page,
-  go,
-  bar = false,
-}: Props & { bar?: boolean }) {
-  return Object.entries(bar ? tabs : destinations).map(([name, Icon]) => (
-    <button
-      key={name}
-      aria-label={name}
-      aria-pressed={name === page}
-      onPointerUp={bar ? (e) => touchRelease(e, go, name) : undefined}
-      onClick={() => go(name)}
-    >
-      <Icon />
-      <span>{name}</span>
-    </button>
-  ));
-}
 export function Navigation({ page, go }: Props) {
   const active = page === "Weather" ? "Home" : page;
   const style = {
@@ -80,17 +47,13 @@ export function Navigation({ page, go }: Props) {
   return (
     <footer inert={page === "Weather"} aria-hidden={page === "Weather"}>
       <nav aria-label="Apps" style={style}>
-        <PageButtons page={active} go={go} bar />
+        {Object.entries(tabs).map(([name,Icon])=><button key={name} aria-label={name} aria-pressed={name===active} onPointerUp={e=>touchRelease(e,go,name)} onClick={()=>go(name)}><Icon/><span>{name}</span></button>)}
       </nav>
-      <button
-        className="dots"
-        aria-label="Navigation"
-        onClick={() => go("Navigation")}
-      >
+      <div className="dots" aria-hidden="true">
         {pages.map((name) => (
           <i key={name} className={page === name ? "active" : ""} />
         ))}
-      </button>
+      </div>
     </footer>
   );
 }
