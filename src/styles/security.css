@@ -1,0 +1,182 @@
+.feed {
+  width: 100%;
+  aspect-ratio: 16/9;
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: black;
+  color: white;
+}
+.feed small {
+  position: absolute;
+  bottom: 0;
+  background: #000a;
+  padding: 0.7rem;
+  width: 100%;
+  text-align: center;
+}
+.feed > svg {
+  position: absolute;
+  color: #ccc;
+}
+.feed img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.feed small {
+  color: white !important;
+}
+.protectIntro {
+  padding: 1.5em;
+  background:
+    radial-gradient(ellipse at center, #29344555, transparent 80%),
+    var(--surface) !important;
+}
+.protectIntro button {
+  margin-top: 0.8em;
+}
+.watchDesk {
+  height: 100%;
+  display: grid;
+  grid-template-columns: min(178cqh, 52%) minmax(0, 1fr);
+  gap: 2cqw;
+  max-width: 490cqh;
+  margin: auto;
+}
+.watchMain,
+.watchStrip button {
+  overflow: hidden;
+  border-radius: 1.1rem;
+  border: 1px solid var(--line);
+  min-height: 0;
+}
+.watchDesk .feed {
+  height: 100%;
+  aspect-ratio: auto;
+  background: #06080d;
+}
+.watchDesk .feed small {
+  width: auto;
+  left: 0.7rem;
+  bottom: 0.7rem;
+  border-radius: 2rem;
+  font-size: 0.8rem;
+  padding: 0.35em 0.85em;
+  backdrop-filter: blur(10px);
+}
+.watchPanel {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: 2.5cqh;
+  min-height: 0;
+}
+.watchTitle,
+.watchNav,
+.watchTitle small,
+.watchStrip span {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.watchTitle > div,
+.watchNav strong {
+  margin-right: auto;
+  min-width: 0;
+}
+.watchTitle small {
+  color: var(--plot);
+  font-weight: 550;
+}
+.watchTitle h2 {
+  font-size: 1.55rem;
+  letter-spacing: -0.03em;
+}
+.watchTitle h2,
+.watchStrip b {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.watchTitle button,
+.watchNav button {
+  padding: 0;
+  width: max(48px, 3rem);
+  height: max(48px, 3rem);
+  flex: none;
+}
+.watchNav {
+  border-top: 1px solid var(--line);
+  padding-top: 2cqh;
+}
+.watchNav strong {
+  font-weight: 500;
+  color: var(--muted);
+}
+.watchStrip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.8rem;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+.watchStrip button {
+  padding: 0;
+  background: var(--surface);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+.watchStrip span {
+  padding: 0.7rem 0.85rem;
+  justify-content: space-between;
+}
+.watchStrip b {
+  font-weight: 550;
+}
+.watchStrip span svg {
+  color: var(--plot);
+  flex: none;
+}
+.watchStrip button:is(:hover, :focus-visible) {
+  border-color: var(--a);
+}
+.watchStrip :is(video, img) {
+  object-fit: cover;
+}
+@container (aspect-ratio < 3/1) {
+  .watchDesk {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 32%);
+    gap: 1rem;
+  }
+  .watchStrip {
+    grid-template-columns: 1fr;
+    grid-template-rows: none;
+    grid-auto-rows: minmax(0, 1fr);
+  }
+  .watchStrip button {
+    grid-template-columns: 40% minmax(0, 1fr);
+    grid-template-rows: 100%;
+  }
+  .watchStrip .feed small {
+    font-size: 0.7rem;
+    left: 0.25rem;
+    bottom: 0.25rem;
+  }
+}
+@container (width < 800px) {
+  .watchDesk {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+  .watchMain {
+    aspect-ratio: 16/9;
+  }
+  .watchStrip {
+    grid-auto-rows: 96px;
+  }
+}

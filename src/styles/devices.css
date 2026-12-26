@@ -1,0 +1,392 @@
+.lighting {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 3cqh;
+}
+.lightTools,
+.lampTop,
+.lampBottom,
+.dimmer,
+.roomChips,
+.assignment,
+.modeButtons,
+.dialControl,
+.climateDesk,
+.climateModes,
+.setpoint,
+.colourBody {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+.lampGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(145px, 1fr);
+  gap: 3cqh 1cqw;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.lamp {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: min(3cqh, 1.25rem);
+  padding: 1cqh 1.25cqw;
+  min-width: 0;
+}
+.lampTop strong {
+  font-size: 1.24em;
+  letter-spacing: -0.03em;
+  font-weight: 550;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bulb {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.65rem;
+  height: 2.65rem;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--muted);
+}
+.bulb.lit {
+  color: color-mix(in srgb, var(--lamp), white 35%);
+  background: color-mix(in srgb, var(--lamp) 18%, transparent);
+}
+.swatchButton {
+  border-radius: 30px;
+  font-size: 0.95em;
+}
+.swatchButton i {
+  width: 1.2rem;
+  height: 1.2rem;
+  background: var(--lamp);
+  box-shadow: 0 0 0 3px #ffffff15;
+  border-radius: 50%;
+}
+.dimmer {
+  flex: 1;
+  min-width: 0;
+  gap: 0.5rem;
+}
+.dimmer svg {
+  width: 1.2rem;
+  color: var(--muted);
+}
+.dimmer span {
+  min-width: 3em;
+  text-align: right;
+}
+.dimmer input[type="range"] {
+  padding: 0;
+  width: 100%;
+  min-width: 65px;
+  cursor: pointer;
+}
+.dimmer input[type="range"]::-webkit-slider-runnable-track {
+  height: 10px;
+  background: linear-gradient(
+    to right,
+    var(--lamp) var(--level),
+    #80889955 var(--level)
+  );
+}
+.dimmer input[type="range"]::-webkit-slider-thumb {
+  background: white;
+  margin-top: -7px;
+  box-shadow: 0 1px 6px #0004;
+}
+.colourPanel .primary {
+  width: 100%;
+  margin-top: 1.2rem;
+}
+.colourBody {
+  justify-content: space-evenly;
+}
+.wheel {
+  flex: none;
+  position: relative;
+  width: min(54vh, 46vw, 330px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  touch-action: none;
+  cursor: crosshair;
+  background:
+    radial-gradient(circle closest-side, #fff, transparent),
+    conic-gradient(red, yellow, lime, cyan, blue, magenta, red);
+}
+.wheel i {
+  width: 30px;
+  height: 30px;
+  border: 4px solid white;
+  box-shadow:
+    0 0 0 2px #1118,
+    0 2px 8px #0006;
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+}
+.assignment {
+  padding: 0.6rem 1rem;
+  background: var(--soft);
+  border-radius: 18px;
+  flex-wrap: wrap;
+}
+.assignment strong {
+  margin-right: auto;
+  font-weight: 500;
+}
+.assignment button {
+  min-width: 8rem;
+}
+.roomChips {
+  flex-wrap: wrap;
+}
+.roomChips button[aria-pressed="true"] {
+  background: #97dfbb1a;
+  color: #a1ecc9;
+}
+.climateDesk {
+  height: 100%;
+  gap: 2cqw;
+  background: var(--surface);
+  border-radius: 28px;
+  padding: 3cqh 3cqw;
+  border: 1px solid var(--line);
+  justify-content: space-around;
+}
+.climateModes,
+.setpoint {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-evenly;
+  min-width: 0;
+  height: 100%;
+}
+.climateDesk small {
+  display: block;
+  font-size: 1em;
+  margin-bottom: 0.35em;
+}
+.climateDesk button[aria-pressed="true"] {
+  background: var(--temp);
+  color: #111820;
+}
+.climateModes {
+  width: 32%;
+  gap: 3cqh;
+}
+.climateModes .addFan {
+  align-self: start;
+  font-size: 0.9em;
+}
+.modeButtons {
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.modeButtons button {
+  flex: 1;
+  min-height: 3.4rem;
+  padding: 0.5em 0.75em;
+  gap: 0.55em;
+}
+.modeButtons button:not([aria-pressed="true"]) svg {
+  color: var(--temp);
+}
+.setpoint {
+  align-items: center;
+  min-height: 0;
+  gap: 0;
+  width: 39%;
+}
+.dialControl {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  justify-content: center;
+  gap: 1.4cqw;
+}
+.dialControl button {
+  border-radius: 50%;
+  width: 3.5em;
+  height: 3.5em;
+  min-width: 48px;
+  min-height: 48px;
+  flex: none;
+}
+.tempDial {
+  position: relative;
+  aspect-ratio: 1;
+  height: 100%;
+  max-width: 72%;
+  touch-action: none;
+  cursor: grab;
+  display: grid;
+  place-items: center;
+  color: var(--temp);
+}
+.tempDial:active {
+  cursor: grabbing;
+}
+.tempDial svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.tempDial > div {
+  pointer-events: none;
+  text-align: center;
+  z-index: 1;
+}
+.tempDial strong {
+  font-size: min(5.2cqw, 19cqh);
+  letter-spacing: -0.065em;
+  font-weight: 400;
+  line-height: 1.12;
+}
+.tempDial small {
+  margin: 0;
+  font-size: min(1.15cqw, 4.8cqh);
+}
+.tempDial:focus-visible {
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+.setpoint .segments {
+  margin-top: -5cqh;
+  order: 2;
+  z-index: 2;
+}
+@container (max-width:1350px) {
+  .lampGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lamp {
+    padding: 1rem;
+  }
+  .climateModes {
+    width: 35%;
+  }
+  .modeButtons button {
+    padding: 0.45em;
+    min-height: 48px;
+  }
+  .tempDial {
+    height: auto;
+    width: 65%;
+  }
+}
+@container (max-width:850px) {
+  .lampGrid {
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+  .lightTools {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .lightTools button {
+    font-size: 0.85rem;
+    padding: 0.55rem;
+    gap: 0.35rem;
+  }
+  .climateDesk {
+    flex-direction: column;
+    height: auto;
+    padding: 1.4rem;
+    gap: 1.4rem;
+  }
+  .climateDesk .climateModes,
+  .climateDesk .setpoint {
+    width: 100%;
+    height: auto;
+  }
+  .tempDial {
+    width: min(60cqw, 320px);
+  }
+  .tempDial strong {
+    font-size: 12cqw;
+  }
+  .tempDial small {
+    font-size: 1rem;
+  }
+  .setpoint .segments {
+    margin-top: 0;
+  }
+}
+@media (max-width: 680px) {
+  nav button {
+    width: 18vw !important;
+  }
+  nav button span {
+    font-size: 0.69rem !important;
+  }
+  .lightTools button {
+    padding: 0.45rem;
+  }
+  .dimmer svg {
+    display: none;
+  }
+  .lampBottom {
+    gap: 0.6rem;
+  }
+  .lampTop strong {
+    font-size: 1rem;
+  }
+  .assignment label input {
+    width: 100%;
+  }
+  .swatchButton {
+    padding: 0.5rem;
+  }
+}
+@media (min-width: 1450px) {
+  .settingsBody > .roomManager {
+    max-width: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem 1rem;
+  }
+  .roomManager > :not(.assignment) {
+    grid-column: 1/-1;
+  }
+  .roomManager .assignment {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr auto;
+    padding: 0.5em 0.8em;
+    gap: 0.5em;
+  }
+  .assignment input {
+    min-width: 0;
+    width: 100%;
+  }
+  .assignment strong {
+    overflow-wrap: anywhere;
+  }
+  .assignment button {
+    min-width: 6.5em;
+    font-size: 0.92em;
+  }
+}
+@media (min-width: 1450px) and (max-height: 650px) {
+  .settingsBody:has(.roomManager) {
+    padding-block: 0.65rem;
+  }
+  .settingsBody > .roomManager {
+    row-gap: 0.45rem;
+  }
+  .roomManager .assignment {
+    padding-block: 0.25rem;
+  }
+}

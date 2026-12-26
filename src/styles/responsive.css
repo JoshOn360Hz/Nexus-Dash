@@ -1,0 +1,292 @@
+@container (max-aspect-ratio: 4/1) {
+  .weatherDesk {
+    height: auto;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 1rem;
+    font-size: clamp(15px, 1.55cqw, 23px);
+  }
+  .weatherDesk section {
+    min-height: 325px;
+    padding: 1.2rem;
+  }
+  .weatherDesk .week {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    min-height: 185px;
+    gap: 0.2rem;
+  }
+  .week h2 {
+    grid-column: 1/-1;
+  }
+  .week button {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.4em;
+    padding: 0.5em;
+  }
+  .week b {
+    display: none;
+  }
+  .curve {
+    height: 65px;
+  }
+  .hourStrip > * {
+    gap: 0.7rem;
+  }
+  .outlook strong {
+    font-size: 4em;
+  }
+}
+@container (max-height:390px) and (min-aspect-ratio:4/1) {
+  .weatherDesk .week {
+    padding: 8px 1cqw;
+  }
+  .week h2 {
+    margin-bottom: 3px;
+  }
+  .week button {
+    min-height: 44px;
+  }
+}
+@container (max-width:950px) {
+  .homeIntro,
+  .weatherDesk {
+    grid-template-columns: 1fr;
+    height: auto;
+    gap: 1rem;
+  }
+  .weatherDesk .week {
+    display: flex;
+    gap: 0.4em;
+  }
+  .weatherDesk .week button {
+    display: grid;
+    min-height: 48px;
+    gap: 0.45em;
+  }
+  .week b {
+    display: block;
+  }
+  .weatherDesk .skyCard {
+    min-height: 300px;
+  }
+  .outlook > svg {
+    width: 4rem;
+  }
+  .services button {
+    padding: 1em 0.45em;
+  }
+  .welcome {
+    min-height: 280px;
+    padding: 1.5rem;
+    gap: 1rem;
+  }
+}
+@media (max-width: 750px) {
+  .catalog,
+  .choices {
+    grid-template-columns: 1fr;
+  }
+  .numbers .choices {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .screenHeader h2 {
+    display: none;
+  }
+  .services em {
+    display: none;
+  }
+  .settingsBody {
+    padding: 0.85rem;
+  }
+  .rail {
+    padding: 0.6rem;
+  }
+  .weatherDesk {
+    font-size: 14px;
+  }
+  .weatherDesk section {
+    padding: 0.75rem;
+  }
+  .hours .hourStrip small {
+    font-size: 0.8em;
+  }
+  .hourStrip svg {
+    width: 1.3em;
+  }
+  .hourStrip strong {
+    font-size: 1em;
+  }
+  .rain span {
+    font-size: 0.83em;
+  }
+  .rain svg {
+    display: none;
+  }
+  .pluginForm {
+    padding: 0.75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .screen button,
+  .screen a {
+    transition: none;
+  }
+}
+dialog:has(> .loginForm) {
+  width: min(92vw, 460px);
+}
+dialog:has(> .navSheet) {
+  width: min(92vw, 760px);
+}
+.loginForm,
+.navSheet {
+  display: grid;
+  gap: 1.4rem;
+  padding: 0.5rem;
+}
+.loginForm input {
+  border: 1px solid var(--line);
+  background: #0e1118;
+}
+.loginForm button {
+  background: var(--a);
+  color: #131720;
+  font-weight: 600;
+}
+.navSheet > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+}
+.navSheet button {
+  justify-content: start;
+  min-height: 76px;
+}
+.settingsBody .preview .digits small {
+  font-size: 0.23em;
+  color: inherit;
+  line-height: 1;
+}
+.settingsBody .preview .widget small {
+  font-size: 1em;
+  line-height: 1.2;
+  color: inherit;
+}
+.settingsBody .preview .widget .arrow {
+  display: none;
+}
+.settingsBody .preview .widget {
+  min-height: 0;
+}
+.settingsBody .preview .digits {
+  font-size: min(14cqw, 56cqh);
+}
+.settingsBody .preview .clock {
+  align-self: center;
+}
+.settingsBody .preview .date {
+  margin-top: 1cqh;
+}
+.ambient .widget.weather > small {
+  margin-left: auto;
+}
+.ambient .widget.weather > small + .arrow {
+  margin-left: 0;
+}
+.ambient .Studio .weather strong {
+  font-size: 2.1em;
+}
+.ambient .Studio .weather > small {
+  font-size: 1em;
+}
+.ambient .Studio .weather {
+  padding-inline: 1.65cqw;
+}
+@media (max-width: 660px) {
+  .navSheet > div {
+    grid-template-columns: 1fr;
+  }
+  .ambient .Studio .weather > small {
+    font-size: 0.85em;
+  }
+}
+@container (min-width:1550px) and (min-height:415px) and (max-aspect-ratio:4/1) {
+  .weatherDesk {
+    height: 100%;
+    grid-template-columns: 28fr 42fr 30fr;
+    font-size: min(1.08cqw, 4.65cqh);
+  }
+  .weatherDesk .week {
+    grid-column: auto;
+    display: flex;
+  }
+  .week button {
+    display: grid;
+    min-height: 48px;
+    gap: 0.5em;
+  }
+  .week b {
+    display: block;
+  }
+  .curve {
+    height: 20cqh;
+  }
+}
+.timepair .time .choice {
+  min-width: 3.35rem;
+  background: #292f3a;
+}
+.deviceDesk .row > div:has(button + button) {
+  display: flex;
+  gap: 3px;
+}
+.deviceDesk .row > div:has(button + button) button:first-child {
+  border-radius: 16px 6px 6px 16px;
+}
+.deviceDesk .row > div:has(button + button) button + button {
+  border-radius: 6px 16px 16px 6px;
+  color: var(--plot);
+}
+.backupActions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 0.8rem;
+}
+.backupActions > * {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+  gap: 1rem;
+  padding: 1.6rem;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  text-transform: none;
+}
+.backupActions svg {
+  color: var(--plot);
+  width: 1.8rem;
+  height: 1.8rem;
+}
+.backupActions > *:last-child svg {
+  color: #f5a7a0;
+}
+.certCheck {
+  display: grid;
+  gap: 0.6em;
+  justify-items: start;
+  padding: 1em;
+  background: var(--soft);
+  border-radius: 16px;
+  min-width: 0;
+}
+.certCheck code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  color: var(--plot);
+}

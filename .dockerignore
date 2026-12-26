@@ -1,0 +1,32 @@
+# Local configuration and credentials
+.env
+.env.*
+.git
+*.local
+.npmrc
+*.pem
+*.key
+*.pfx
+*.p12
+*.crt
+*.cer
+*.sqlite*
+*.db
+*.db-*
+secrets/
+backups/
+display.json
+nexus-display.json
+go2rtc.yaml
+go2rtc.yml
+
+# Generated files and local tools
+node_modules/
+dist/
+.media/
+coverage/
+*.log
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+

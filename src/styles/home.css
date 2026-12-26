@@ -1,0 +1,117 @@
+.homeIntro {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1.25fr;
+  gap: 1.4cqw;
+}
+.welcome {
+  padding: min(3cqw, 8cqh);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: start;
+  gap: 4cqh;
+  color: white;
+  background:
+    linear-gradient(110deg, #181d30f5, #2928428a),
+    url(/alpine.svg) center/cover;
+}
+.eyebrow {
+  font-size: 0.95em;
+  color: #ffd2af;
+  font-weight: 550;
+}
+.welcome h2 {
+  font-size: clamp(24px, min(10cqh, 3cqw), 70px);
+  letter-spacing: -0.045em;
+  line-height: 1.06;
+}
+.screen .welcome p {
+  max-width: 34em;
+  color: #e1e2ee;
+}
+.welcome button {
+  color: #1b1b20;
+  background: var(--a);
+  font-weight: 600;
+}
+.services {
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  padding: 2cqh 1.5cqw;
+}
+.services button,
+.catalog button {
+  text-align: left;
+  justify-content: start;
+  gap: 1em;
+}
+.services button {
+  border-radius: 0;
+  background: none;
+  padding: 0 1em;
+}
+.services button + button {
+  border-top: 1px solid var(--line);
+}
+.services button > svg,
+.catalog button > svg {
+  color: var(--muted);
+  width: 1.1em;
+}
+.services strong,
+.catalog strong {
+  font-size: 1.18em;
+  font-weight: 550;
+}
+.services small,
+.catalog small {
+  display: block;
+  margin-top: 0.2em;
+  font-size: 0.91em;
+}
+.services em,
+.catalog em {
+  margin-left: auto;
+  color: var(--plot);
+  font-style: normal;
+  font-size: 0.89em;
+}
+.mark {
+  height: 3.5em;
+  width: 3.5em;
+  flex: none;
+  border-radius: 24%;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  color: var(--blue);
+}
+.mark svg {
+  width: 1.85em;
+  height: 1.85em;
+}
+.mark.HB {
+  color: #c2a3fa;
+}
+.mark.SB {
+  color: #88d4b9;
+}
+.mark.Gateway {
+  color: #f6bf92;
+}
+.deviceDesk .gridcards {
+  grid-template-columns: repeat(auto-fit, minmax(min(390px, 100%), 1fr));
+}
+.deviceDesk h2 {
+  justify-content: start;
+  font-size: 1.24rem;
+}
+.deviceDesk h2 svg {
+  color: var(--plot);
+}
+.deviceDesk fieldset .row {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding-top: 0.7rem;
+}

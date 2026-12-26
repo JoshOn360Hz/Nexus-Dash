@@ -1,0 +1,13 @@
+@import "tailwindcss";
+@import "./base.css";
+@import "./shell.css";
+@import "./weather.css";
+@import "./home.css";
+@import "./settings.css";
+@import "./responsive.css";
+@import "./devices.css";
+@import "./lights.css";
+@import "./climate.css";
+@import "./controls.css";
+@import "./colour-picker.css";
+@import "./security.css";

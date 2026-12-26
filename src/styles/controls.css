@@ -1,0 +1,113 @@
+.preferences .toolbar button {
+  height: var(--tool-size);
+  padding: 0;
+  border-radius: 15px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--tool-size);
+}
+.preferences .toolbar button.primary {
+  width: auto;
+  padding: 0 1.25em;
+  gap: 0.55em;
+}
+.preferences .toolbar button svg {
+  width: 1.32em;
+  height: 1.32em;
+}
+.climateModes > div {
+  min-width: 0;
+  width: 100%;
+}
+.climateModes .modeButtons button {
+  padding-inline: 0.55em;
+  min-width: 0;
+  white-space: nowrap;
+}
+.climateModes .modeButtons:has(button:nth-child(4):last-child) button {
+  min-height: clamp(54px, 16cqh, 82px);
+}
+@container (max-width:1130px) {
+  .climateModes .modeButtons:has(button:nth-child(4):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: row;
+  }
+  .climateModes .modeButtons:has(button:nth-child(4):last-child) button {
+    min-height: 48px;
+  }
+}
+@media (max-width: 550px) {
+  .preferences .toolbar {
+    padding: 0.6rem;
+    gap: 0.35rem;
+  }
+  .preferences .toolbar h2 {
+    font-size: 1.05rem;
+  }
+  .preferences .toolbar button.primary {
+    padding-inline: 0.65rem;
+  }
+  .preferences .toolbar button.primary svg {
+    display: none;
+  }
+}
+.screen .climateDesk button,
+.screen .climateDesk button:active {
+  transition: none;
+}
+.stateButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  min-width: 6.1em;
+  min-height: clamp(48px, 3.1rem, 68px);
+  padding: 0.48em 1em;
+  border-radius: 17px;
+  border: 1px solid var(--line);
+  background: #858ca024;
+  font-size: 1rem;
+  flex: none;
+}
+.stateButton svg {
+  width: 1.22em;
+  height: 1.22em;
+  stroke-width: 2.2;
+}
+.stateButton strong {
+  font-weight: 600;
+  min-width: 1.65em;
+}
+.stateButton[aria-pressed="true"] {
+  background: var(--a);
+  color: #14161c;
+}
+.lampTop .stateButton {
+  margin-left: auto;
+}
+.switches .stateButton,
+.settingsBody > .stack > .stateButton {
+  flex: 1;
+  justify-content: space-between;
+  min-width: max-content;
+  padding: 0.55rem 0.8rem;
+  gap: 0.75rem;
+}
+.settingsBody .stateButton strong {
+  font-size: 0.85em;
+  background: #0002;
+  border-radius: 12px;
+  padding: 0.38em 0.65em;
+}
+.settingsBody .stateButton span {
+  font-weight: 500;
+}
+.screen .syncHint {
+  font-size: 0.65em;
+  color: var(--muted);
+  margin: 0 0 0 0.7em;
+  display: inline;
+  font-weight: 400;
+}

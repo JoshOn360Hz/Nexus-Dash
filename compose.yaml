@@ -1,0 +1,18 @@
+services:
+  nexus:
+    build: .
+    env_file: .env
+    environment:
+      DB: /data/nexus.sqlite
+      HOST: 0.0.0.0
+      PORT: 4280
+    ports: ["127.0.0.1:4280:4280"]
+    volumes: ["settings:/data"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4280/api/ping').then(r=>process.exit(+!r.ok))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+volumes:
+  settings:
