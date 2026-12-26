@@ -1,3 +1,4 @@
+import { useDragScroll } from "./useDragScroll";
 import { useRef, useEffect, type HTMLAttributes } from "react";
 
 export function useGestures(
@@ -7,6 +8,7 @@ export function useGestures(
   open: (name: string) => void,
   preview: (direction: number) => void,
 ): HTMLAttributes<HTMLElement> {
+  useDragScroll();
   const press = useRef({
     x: 0,
     y: 0,
@@ -39,8 +41,8 @@ export function useGestures(
       const p = press.current;
       p.block = false;
       const target = e.target as Element;
-      const strip=target.closest(".cameraRail,.equipment");
-      if(strip && strip.scrollWidth>strip.clientWidth)return;
+      const strip = target.closest(".cameraRail,.equipment");
+      if (strip && strip.scrollWidth > strip.clientWidth) return;
       if (
         blocked ||
         e.button !== 0 ||
@@ -90,7 +92,8 @@ export function useGestures(
       const dx = e.clientX - p.x,
         dy = e.clientY - p.y;
       release(e.currentTarget);
-      if (blocked) return;
+      if (blocked || (e.target as Element).closest("[data-mouse-dragging]"))
+        return;
       if (
         Math.abs(dx) > Math.min(85, innerWidth * 0.14) &&
         Math.abs(dx) > Math.abs(dy) * 1.6

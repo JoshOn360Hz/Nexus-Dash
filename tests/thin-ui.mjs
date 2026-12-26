@@ -13,37 +13,226 @@ try {
   });
   page.setDefaultTimeout(6000);
   const config = defaults();
-config.location="London";
-config.colours=Array.from({length:12},(_,i)=>"#ab100"+i.toString(16));
-const daily=Array.from({length:7},(_,i)=>"2026-12-"+(20+i));
-const weather={at:Date.now(),data:{current:{weather_code:2,is_day:1,temperature_2m:17,apparent_temperature:16,wind_speed_10m:8,relative_humidity_2m:60,time:daily[0]+"T01:00"},current_units:{temperature_2m:"°C",wind_speed_10m:"km/h"},hourly:{time:Array.from({length:168},(_,i)=>daily[Math.floor(i/24)]+"T"+String(i%24).padStart(2,"0")+":00"),temperature_2m:Array(168).fill(18),weather_code:Array(168).fill(2),precipitation_probability:Array(168).fill(10)},daily:{time:daily,temperature_2m_min:daily.map(()=>10),temperature_2m_max:daily.map(()=>21),sunset:daily.map(d=>d+"T19:00"),sunrise:daily.map(d=>d+"T08:00"),weather_code:daily.map(()=>3)}}};
-const devices=[...Array.from({length:6},(_,i)=>({id:String(i),name:["Desk","Under Bed","New Bed LEDs","Home Monitor","Bedside lights","Table lamp"][i],room:"Office",kind:"light",available:true,state:{Power:true,Hue:280,Saturation:90,Brightness:85},capabilities:{Power:[true,false],Brightness:[1,100],Hue:[0,360],Saturation:[0,100]}})),{id:"ac",provider:"HB",name:"Josh AC",kind:"climate",available:true,room:"Office",state:{Power:true,Mode:"2",Current:21,CoolingThresholdTemperature:23,Speed:3},capabilities:{Power:[true,false],Mode:["0","1","2"],Speed:[1,5],CoolingThresholdTemperature:[16,30]}},{id:"fan",provider:"SB",name:"Air Purifier",room:"Office",kind:"fan",available:true,state:{Power:true,Mode:"Normal","Air quality":10,Speed:2},capabilities:{Power:[true,false],Mode:["Normal","Auto","Sleep","Pet"],Speed:[1,3]}}];
-const cameras=Array.from({length:9},(_,i)=>({id:"cam"+i,name:"Camera "+(i+1),online:false}));
-await page.route("**/api/**",route=>route.fulfill({json:route.request().url().includes("/weather")?weather:config}));
-await page.routeWebSocket("**/api/events",ws=>ws.send(JSON.stringify({devices,cameras,health:{Protect:"Connected",HB:"Connected"}})));
-await page.emulateMedia({reducedMotion:"reduce"});
-const btn=name=>page.getByRole("button",{name,exact:true}).first();
-const tab=name=>page.locator("footer").getByRole("button",{name,exact:true}).click();
-page.on("pageerror",e=>console.log(e.message));
-const metrics=async name=>{
- await page.waitForTimeout(70);
- const out=await page.evaluate(()=>[...document.querySelectorAll(".pagePane:not([inert]) :is(.content,.face,.lampGrid,.climateDesk,.climateModes,.equipment,.weatherDesk,section,.watchDesk,.cameraRail,.cameraCard,.unitPower),dialog[open],.settingsBody,.rail,.choices,.editor,.colourMenu,.lightTools")].filter(e=>e.clientHeight&&e.clientWidth).map(e=>[e.className,e.scrollWidth-e.clientWidth,e.scrollHeight-e.clientHeight]).filter(x=>x[1]>1||x[2]>1));
- if(out.length)console.log(name,JSON.stringify(out));
- if(process.env.PREVIEW && page.viewportSize().width===1527)await page.screenshot({path:process.env.PREVIEW+"/"+name+".jpg",quality:68});
-};
-for(const [width,height] of [[1527,340],[2560,720],[2048,576],[1280,320],[1280,720]]){
- console.log(width,height);
- await page.setViewportSize({width,height});
- await page.goto("http://127.0.0.1:4317/");
- await page.getByText("Connected",{exact:true}).waitFor();
- await metrics("Home");
- await page.keyboard.press("ArrowLeft");await metrics("Weather");await page.keyboard.press("ArrowRight");
- await tab("Lights");await metrics("Lights");
- await page.locator(".swatchButton").first().click();await metrics("Colour");await btn("Cancel colour").click();
- await tab("Climate");await metrics("Climate");await page.locator(".equipment button").nth(1).click();await metrics("Fan");
- await tab("Security");await metrics("Security");
- await btn("Settings").click();await metrics("Faces");
- await btn("Widgets").click();await page.locator('.settingsBody .choice').first().click();await metrics("Widgets");await page.keyboard.press("Escape");
- for(const name of ["Night mode","Weather","Timing","Rooms","Plugins","Doorbell","Backups","Updates"]){await page.locator(".rail").getByText(name,{exact:true}).click();await metrics(name+"Settings")}
+  config.location = "London";
+  config.colours = Array.from(
+    { length: 12 },
+    (_, i) => "#ab100" + i.toString(16),
+  );
+  const daily = Array.from({ length: 7 }, (_, i) => "2026-12-" + (20 + i));
+  const weather = {
+    at: Date.now(),
+    data: {
+      current: {
+        weather_code: 2,
+        is_day: 1,
+        temperature_2m: 17,
+        apparent_temperature: 16,
+        wind_speed_10m: 8,
+        relative_humidity_2m: 60,
+        time: daily[0] + "T01:00",
+      },
+      current_units: { temperature_2m: "°C", wind_speed_10m: "km/h" },
+      hourly: {
+        time: Array.from(
+          { length: 168 },
+          (_, i) =>
+            daily[Math.floor(i / 24)] +
+            "T" +
+            String(i % 24).padStart(2, "0") +
+            ":00",
+        ),
+        temperature_2m: Array(168).fill(18),
+        weather_code: Array(168).fill(2),
+        precipitation_probability: Array(168).fill(10),
+      },
+      daily: {
+        time: daily,
+        temperature_2m_min: daily.map(() => 10),
+        temperature_2m_max: daily.map(() => 21),
+        sunset: daily.map((d) => d + "T19:00"),
+        sunrise: daily.map((d) => d + "T08:00"),
+        weather_code: daily.map(() => 3),
+      },
+    },
+  };
+  const devices = [
+    ...Array.from({ length: 6 }, (_, i) => ({
+      id: String(i),
+      name: [
+        "Desk",
+        "Under Bed",
+        "New Bed LEDs",
+        "Home Monitor",
+        "Bedside lights",
+        "Table lamp",
+      ][i],
+      room: "Office",
+      kind: "light",
+      available: true,
+      state: { Power: true, Hue: 280, Saturation: 90, Brightness: 85 },
+      capabilities: {
+        Power: [true, false],
+        Brightness: [1, 100],
+        Hue: [0, 360],
+        Saturation: [0, 100],
+      },
+    })),
+    {
+      id: "ac",
+      provider: "HB",
+      name: "Josh AC",
+      kind: "climate",
+      available: true,
+      room: "Office",
+      state: {
+        Power: true,
+        Mode: "2",
+        Current: 21,
+        CoolingThresholdTemperature: 23,
+        Speed: 3,
+      },
+      capabilities: {
+        Power: [true, false],
+        Mode: ["0", "1", "2"],
+        Speed: [1, 5],
+        CoolingThresholdTemperature: [16, 30],
+      },
+    },
+    {
+      id: "fan",
+      provider: "SB",
+      name: "Air Purifier",
+      room: "Office",
+      kind: "fan",
+      available: true,
+      state: { Power: true, Mode: "Normal", "Air quality": 10, Speed: 2 },
+      capabilities: {
+        Power: [true, false],
+        Mode: ["Normal", "Auto", "Sleep", "Pet"],
+        Speed: [1, 3],
+      },
+    },
+  ];
+  const cameras = Array.from({ length: 9 }, (_, i) => ({
+    id: "cam" + i,
+    name: "Camera " + (i + 1),
+    online: false,
+  }));
+  await page.route("**/api/**", (route) =>
+    route.fulfill({
+      json: route.request().url().includes("plugins")
+        ? { HA: {}, HB: {}, SB: {}, Protect: {}, Gateway: {} }
+        : route.request().url().includes("/weather")
+          ? weather
+          : config,
+    }),
+  );
+  await page.routeWebSocket("**/api/events", (ws) =>
+    ws.send(
+      JSON.stringify({
+        devices,
+        cameras,
+        health: { Protect: "Connected", HB: "Connected" },
+      }),
+    ),
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const btn = (name) => page.getByRole("button", { name, exact: true }).first();
+  const tab = (name) =>
+    page.locator("footer").getByRole("button", { name, exact: true }).click();
+  page.on("pageerror", (e) => {
+    throw e;
+  });
+  const metrics = async (name) => {
+    await page.waitForTimeout(70);
+    const out = await page.evaluate(() =>
+      [
+        ...document.querySelectorAll(
+          ".pagePane:not([inert]) :is(.content,.face,.lampGrid,.climateDesk,.climateModes,.equipment,.weatherDesk,section,.watchDesk,.cameraRail,.cameraCard,.unitPower),dialog[open],.settingsBody,.rail,.choices,.editor,.colourMenu,.lightTools",
+        ),
+      ]
+        .filter((e) => e.clientHeight && e.clientWidth)
+        .map((e) => [
+          e.className,
+          e.scrollWidth - e.clientWidth,
+          e.scrollHeight - e.clientHeight,
+        ])
+        .filter((x) => x[1] > 1 || x[2] > 1),
+    );
+    assert.deepEqual(
+      out.filter(
+        ([key]) => !["cameraRail", "settingsBody", "rail"].includes(key),
+      ),
+      [],
+      name,
+    );
+    if (process.env.PREVIEW && page.viewportSize().width === 1527)
+      await page.screenshot({
+        path: process.env.PREVIEW + "/" + name + ".jpg",
+        quality: 68,
+      });
+  };
+  for (const [width, height] of [
+    [1527, 340],
+    [2560, 720],
+    [2048, 576],
+    [1280, 320],
+    [1280, 720],
+  ]) {
+    console.log(width, height);
+    await page.setViewportSize({ width, height });
+    await page.goto("http://127.0.0.1:4317/");
+    await page.getByText("Connected", { exact: true }).waitFor();
+    await metrics("Home");
+    await page.keyboard.press("ArrowLeft");
+    await metrics("Weather");
+    await page.keyboard.press("ArrowRight");
+    await tab("Lights");
+    await metrics("Lights");
+    await page.locator(".swatchButton").first().click();
+    await metrics("Colour");
+    await btn("Cancel colour").click();
+    await tab("Climate");
+    await metrics("Climate");
+    await page.locator(".equipment button").nth(1).click();
+    await metrics("Fan");
+    await tab("Security");
+    await metrics("Security");
+    if (width === 1527) {
+      const rail = page.locator(".cameraRail");
+      const box = await rail.boundingBox();
+      await page.mouse.move(box.x + 850, box.y + 80);
+      await page.mouse.down();
+      await page.mouse.move(box.x + 200, box.y + 80, { steps: 15 });
+      await page.mouse.up();
+      assert((await rail.evaluate((el) => el.scrollLeft)) > 300);
+      assert.equal(
+        await page.locator(".activeCamera h2").textContent(),
+        "Camera 1",
+      );
+      assert.equal(await page.locator(".activeCamera").count(), 1);
+    }
+    await btn("Settings").click();
+    await metrics("Faces");
+    await btn("Widgets").click();
+    await page.locator(".settingsBody .choice").first().click();
+    await metrics("Widgets");
+    await page.keyboard.press("Escape");
+    for (const name of [
+      "Night mode",
+      "Weather",
+      "Timing",
+      "Rooms",
+      "Plugins",
+      "Doorbell",
+      "Backups",
+      "Updates",
+    ]) {
+      await page.locator(".rail").getByText(name, { exact: true }).click();
+      await metrics(name + "Settings");
+    }
+  }
+} finally {
+  await browser.close();
+  await server.close();
 }
-}finally{await browser.close();await server.close()}

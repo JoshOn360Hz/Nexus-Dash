@@ -11,9 +11,8 @@ import {
   Palette,
   Plug,
   Timer,
-
 } from "lucide-react";
-import { useRef,useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { type Config, config, type Snapshot } from "../../shared/contracts";
 import { keys, type Plugin } from "../../shared/plugins";
 import type { WeatherState } from "../../shared/weather";
@@ -57,7 +56,7 @@ export function Editor({
   online: boolean;
   notify: (s: string) => void;
 }) {
-  const start=useRef<number|null>(null);
+  const start = useRef<number | null>(null);
   let [c, set] = useState(initial),
     [page, open] = useState(
       tab === "Settings"
@@ -93,26 +92,39 @@ export function Editor({
       className="preferences"
       style={{ "--a": f.accent, "--plot": f.accent } as CSSProperties}
     >
-      <div className="toolbar"
-      onPointerDown={e=>{
-       if(!e.isPrimary || (e.target as Element).closest(".primary"))return;
-       start.current=e.clientY;
-       if(!(e.target as Element).closest("button"))e.currentTarget.setPointerCapture(e.pointerId);
-      }}
-      onPointerUp={e=>{
-        if(e.isPrimary && start.current!==null && start.current-e.clientY>40)close();
-        start.current=null;
-      }}
-      onPointerCancel={()=>start.current=null}>
+      <div
+        className="toolbar"
+        onPointerDown={(e) => {
+          if (!e.isPrimary || (e.target as Element).closest(".primary")) return;
+          start.current = e.clientY;
+          if (!(e.target as Element).closest("button"))
+            e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerUp={(e) => {
+          if (
+            e.isPrimary &&
+            start.current !== null &&
+            start.current - e.clientY > 18
+          )
+            close();
+          start.current = null;
+        }}
+        onPointerCancel={() => (start.current = null)}
+      >
         <h2>Settings</h2>
-        <button className="settingsGrip" aria-label="Back to dashboard" onClick={close}><span/></button>
+        <button
+          className="settingsGrip"
+          aria-label="Back to dashboard"
+          onClick={close}
+        >
+          <span />
+        </button>
         {page !== "Plugins" && (
           <button className="primary" disabled={busy} onClick={submit}>
             <Check />
             Save
           </button>
         )}
-
       </div>
       <div className="rail">
         {Object.entries(sections).map(([x, Icon]) => {

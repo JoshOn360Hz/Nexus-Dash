@@ -117,47 +117,149 @@
   color: var(--muted);
 }
 .watchStrip {
- display:grid; min-height:0;overflow-y:auto;overscroll-behavior:contain;
- gap:.65rem;align-content:start;grid-auto-rows:clamp(94px,24cqh,160px);
- scrollbar-width:thin;scrollbar-color:var(--line) transparent;
+  display: grid;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  gap: 0.65rem;
+  align-content: start;
+  grid-auto-rows: clamp(94px, 24cqh, 160px);
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
 }
-.watchStrip button{
- padding:0;background:var(--surface);display:grid;
- grid-template-columns:40% minmax(0,1fr);
- grid-template-rows:100%;gap:0;
+.watchStrip button {
+  padding: 0;
+  background: var(--surface);
+  display: grid;
+  grid-template-columns: 40% minmax(0, 1fr);
+  grid-template-rows: 100%;
+  gap: 0;
 }
-.watchStrip span,.cameraCard>span {padding-inline:.8rem;justify-content:space-between;min-width:0;}
-.watchStrip b,.cameraCard b{font-weight:550}
-.watchStrip span svg,.cameraCard span svg{color:var(--plot)}
-.watchStrip button:is(:hover,:focus-visible),.cameraCard:is(:hover,:focus-visible){border-color:var(--a)}
-.watchStrip img{object-fit:cover}
-.watchStrip .feed small{font-size:.68rem;left:.3rem;bottom:.3rem}
-@container (width < 800px){
-.watchDesk{display:flex;flex-direction:column;height:auto;}
-.watchMain{aspect-ratio:16/9}
-.watchStrip{grid-auto-rows:96px}
+.watchStrip span,
+.cameraCard > span {
+  padding-inline: 0.8rem;
+  justify-content: space-between;
+  min-width: 0;
 }
-.cameraRail{
- position:relative;display:flex;gap:clamp(12px,1cqw,28px);height:100%;
- overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;
- scrollbar-width:thin;scrollbar-color:var(--line) transparent;
+.watchStrip b,
+.cameraCard b {
+  font-weight: 550;
 }
-.cameraRail,.cameraRail *, .equipment,.equipment *{touch-action:pan-x pan-y}
-.cameraCard{
- --caption:clamp(52px,14cqh,76px);
- flex:1 0 min(100%,max(17rem,calc((100cqh - var(--caption))*1.77)));
- min-width:0;display:grid;padding:0;gap:0;align-items:stretch;
- grid-template-rows:minmax(0,1fr) var(--caption);grid-template-columns:minmax(0,1fr);
- overflow:hidden;border:2px solid var(--line);border-radius:1.1rem;
- background:var(--surface);scroll-snap-align:center;
+.watchStrip span svg,
+.cameraCard span svg {
+  color: var(--plot);
 }
-.cameraCard.activeCamera{border-color:var(--a);background:color-mix(in srgb,var(--a) 10%,var(--surface))}
-.cameraCard .watchMain{border:0;border-radius:0;aspect-ratio:auto}
-.cameraCard .feed{aspect-ratio:auto;height:100%;min-height:0}
-.cameraCard .feed small{width:auto;left:.65rem;bottom:.6rem;padding:.3em .7em;border-radius:2em;font-size:.8rem}
-.cameraCard .watchTitle,.cameraCard>span{display:flex;align-items:center;gap:.55rem;padding:0 .8rem}
-.cameraCard .watchTitle h2,.cameraCard b{margin-right:auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:1.05rem}
-.cameraCard .watchTitle button{width:48px;height:48px;border-radius:50%}
-.cameraCard .watchTitle button svg{width:1.25rem}
-.cameraRail .cameraCard:only-child{max-width:calc(178cqh + 2rem);margin:auto;height:100%}
-@media(prefers-reduced-motion:reduce){.cameraRail{scroll-behavior:auto}}
+.watchStrip button:is(:hover, :focus-visible),
+.cameraCard:is(:hover, :focus-visible) {
+  border-color: var(--a);
+}
+.watchStrip img {
+  object-fit: cover;
+}
+.watchStrip .feed small {
+  font-size: 0.68rem;
+  left: 0.3rem;
+  bottom: 0.3rem;
+}
+@container (width < 800px) {
+  .watchDesk {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+  }
+  .watchMain {
+    aspect-ratio: 16/9;
+  }
+  .watchStrip {
+    grid-auto-rows: 96px;
+  }
+}
+.cameraRail {
+  position: relative;
+  display: flex;
+  gap: clamp(12px, 1cqw, 28px);
+  height: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+.cameraRail,
+.cameraRail *,
+.equipment,
+.equipment * {
+  touch-action: pan-x pan-y;
+}
+.cameraCard {
+  --caption: clamp(52px, 14cqh, 76px);
+  flex: 1 0 min(100%, max(17rem, calc((100cqh - var(--caption)) * 1.77)));
+  min-width: 0;
+  display: grid;
+  padding: 0;
+  gap: 0;
+  align-items: stretch;
+  grid-template-rows: minmax(0, 1fr) var(--caption);
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  border: 2px solid var(--line);
+  border-radius: 1.1rem;
+  background: var(--surface);
+  scroll-snap-align: center;
+}
+.cameraCard.activeCamera {
+  border-color: var(--a);
+  background: color-mix(in srgb, var(--a) 10%, var(--surface));
+}
+.cameraCard .watchMain {
+  border: 0;
+  border-radius: 0;
+  aspect-ratio: auto;
+}
+.cameraCard .feed {
+  aspect-ratio: auto;
+  height: 100%;
+  min-height: 0;
+}
+.cameraCard .feed small {
+  width: auto;
+  left: 0.65rem;
+  bottom: 0.6rem;
+  padding: 0.3em 0.7em;
+  border-radius: 2em;
+  font-size: 0.8rem;
+}
+.cameraCard .watchTitle,
+.cameraCard > span {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0 0.8rem;
+}
+.cameraCard .watchTitle h2,
+.cameraCard b {
+  margin-right: auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 1.05rem;
+}
+.cameraCard .watchTitle button {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+}
+.cameraCard .watchTitle button svg {
+  width: 1.25rem;
+}
+.cameraRail .cameraCard:only-child {
+  max-width: calc(178cqh + 2rem);
+  margin: auto;
+  height: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cameraRail {
+    scroll-behavior: auto;
+  }
+}

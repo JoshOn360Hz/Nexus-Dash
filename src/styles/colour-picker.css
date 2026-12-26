@@ -12,22 +12,15 @@
 .colourPanel > div {
   padding: clamp(16px, 3.3vh, 32px) clamp(18px, 2.3vw, 42px);
 }
-.colourPanel .row {
-  margin: 0 0 2.8vh;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 2vh;
+.colourActions {
+  display: flex;
+  gap: 0.6rem;
 }
-.pickerHeading,
-.sampleRow,
-.colourPanel .applyTone {
+.colourActions .applyTone {
+  flex: 1;
   display: flex;
   align-items: center;
-  gap: 0.8rem;
-}
-.pickerHeading > svg {
-  color: color-mix(in srgb, var(--picked), white 35%);
-  width: 1.6em;
-  height: 1.6em;
+  gap: 0.65rem;
 }
 .colourBody {
   display: grid;
@@ -54,27 +47,10 @@
   flex-direction: column;
   gap: clamp(12px, 2.7vh, 28px);
 }
-.sampleRow .sample {
-  width: 3.5em;
-  height: 3.5em;
-  display: block;
-  border-radius: 22px;
-  background: var(--picked);
-  border: 1px solid #ffffff3b;
-}
-.sampleRow strong {
-  font-size: 1.25em;
-  font-weight: 550;
-}
-.sampleRow small,
 .toneSet small {
   display: block;
   font-size: 0.9em;
   color: #b6c0d0;
-}
-.sampleRow button {
-  margin-left: auto;
-  font-size: 0.92em;
 }
 .paletteGrid {
   display: grid;
@@ -119,11 +95,6 @@
   .colourPanel .colourMenu {
     gap: 10px;
   }
-  .colourPanel .sample {
-    width: 48px;
-    height: 48px;
-    border-radius: 15px;
-  }
 }
 @media (max-width: 820px) {
   .colourBody {
@@ -141,9 +112,6 @@
   }
   .colourPanel > div {
     padding: 0.85rem;
-  }
-  .colourPanel .row {
-    margin-bottom: 1rem;
   }
 }
 header .row .status:hover,

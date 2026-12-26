@@ -72,6 +72,10 @@ try {
   await page.waitForTimeout(420);
   assert.equal(await active.getAttribute("data-name"), "Home");
   assert((await nav.boundingBox()).width <= 390);
+  await page.waitForTimeout(5400);
+  assert.equal(await page.getByRole("navigation").count(), 0);
+  await page.mouse.move(100, 100);
+  await page.getByRole("navigation").waitFor();
   console.log(
     "Touch paging, cancellation, Weather, sliding tab and mobile return passed",
   );

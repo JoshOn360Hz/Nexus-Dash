@@ -10,13 +10,7 @@ import type { WeatherState } from "../shared/weather";
 import { FaceView } from "./ambient/FaceView";
 import { backdrop, theme } from "./ambient/theme";
 import { Climate } from "./climate/Climate";
-import {
-  Navigation,
-
-
-  pages,
-  rotatingPages,
-} from "./components/Navigation";
+import { Navigation, pages, rotatingPages } from "./components/Navigation";
 import { UnlockForm } from "./components/UnlockForm";
 import { api } from "./lib/api";
 import { useConnection } from "./lib/useConnection";
@@ -89,11 +83,21 @@ export function App() {
       notify("Local cache full");
     }
   }
-  function dismissSettings(){
-    const el=dialog.current;
-    if(!el?.open || matchMedia("(prefers-reduced-motion: reduce)").matches) return open("");
-    const exit=el.animate([{transform:getComputedStyle(el).transform},{transform:"translateY(-100%)"}],{duration:220,easing:"ease-in",fill:"forwards"});
-    exit.onfinish=()=>{open("");exit.cancel()};
+  function dismissSettings() {
+    const el = dialog.current;
+    if (!el?.open || matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return open("");
+    const exit = el.animate(
+      [
+        { transform: getComputedStyle(el).transform },
+        { transform: "translateY(-100%)" },
+      ],
+      { duration: 220, easing: "ease-in", fill: "forwards" },
+    );
+    exit.onfinish = () => {
+      open("");
+      exit.cancel();
+    };
   }
   async function save(data: Config) {
     try {
@@ -211,7 +215,6 @@ export function App() {
           return (
             <>
               <header className={ambient ? "" : "screenHeader"}>
-
                 {!ambient && <h2>{page}</h2>}
                 <div className="ml-auto row">
                   <button
@@ -305,7 +308,8 @@ export function App() {
         />
       )}
       <Navigation page={page} go={go} />
-      <dialog aria-label={locked?"Unlock":"Settings"}
+      <dialog
+        aria-label={locked ? "Unlock" : "Settings"}
         ref={dialog}
         onCancel={(e) => {
           e.preventDefault();
@@ -317,11 +321,11 @@ export function App() {
         ) : (
           modal && (
             <Editor
-                  close={dismissSettings}
-                  initial={c}
-                  tab={modal}
-                  {...{ save, s, w, online, notify }}
-                />
+              close={dismissSettings}
+              initial={c}
+              tab={modal}
+              {...{ save, s, w, online, notify }}
+            />
           )
         )}
         {msg && msg !== "Saved" && (modal || locked) && <output>{msg}</output>}

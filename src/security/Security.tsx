@@ -1,7 +1,6 @@
-import {CameraCarousel,useCameraCarousel} from "./CameraCarousel";
+import { CameraCarousel, useCameraCarousel } from "./CameraCarousel";
 import { DoorbellVideo } from "./DoorbellVideo";
 import {
-
   Cctv,
   ChevronRight,
   PlugZap,
@@ -40,7 +39,7 @@ export function Security({
     }
   });
   const [mute, set] = useState(true);
-  const carousel=useCameraCarousel();
+  const carousel = useCameraCarousel();
   const direct = !!status && status !== "Disabled";
   const base = direct
     ? list || []
@@ -94,21 +93,34 @@ export function Security({
       </div>
     );
 
-  const controls=<>           <button
-            aria-label={mute ? "Unmute" : "Mute"}
-            onClick={() => set(!mute)}
-          >
-            {mute ? <VolumeX /> : <Volume2 />}
-          </button>
-          <button
-            aria-label={direct ? "Manage Protect" : "Manage gateway"}
-            onClick={setup}
-          >
-            <SlidersHorizontal />
-          </button>
- </>;
-  const preview=(k:number)=><CameraPreview camera={rows[k]} direct={direct} bell={k>=base.length}/>;
-  if(carousel)return <CameraCarousel rows={rows} selected={i} pick={pick} live={feed(i)} controls={controls} preview={preview}/>;
+  const controls = (
+    <>
+      {" "}
+      <button aria-label={mute ? "Unmute" : "Mute"} onClick={() => set(!mute)}>
+        {mute ? <VolumeX /> : <Volume2 />}
+      </button>
+      <button
+        aria-label={direct ? "Manage Protect" : "Manage gateway"}
+        onClick={setup}
+      >
+        <SlidersHorizontal />
+      </button>
+    </>
+  );
+  const preview = (k: number) => (
+    <CameraPreview camera={rows[k]} direct={direct} bell={k >= base.length} />
+  );
+  if (carousel)
+    return (
+      <CameraCarousel
+        rows={rows}
+        selected={i}
+        pick={pick}
+        live={feed(i)}
+        controls={controls}
+        preview={preview}
+      />
+    );
   return (
     <div className="watchDesk">
       <div className="watchMain">{feed(i)}</div>
