@@ -1,5 +1,5 @@
 dialog.locationKeyboard {
-  width: min(96vw, 2100px);
+  width: 96vw;
   max-width: 96vw;
   max-height: 98dvh;
   padding: clamp(10px, 3vh, 32px);
@@ -85,4 +85,37 @@ dialog.locationKeyboard {
       opacity: 0;
     }
   }
+}
+
+.locationKeyboard form {
+  container: keyboard / inline-size;
+}
+/* Reserve 48px per key and 6px between keys before dropping the scroll controls. */
+@container keyboard (min-width: 642px) {
+  .keyRow[data-layout="coordinates"] {
+    --arrow-display: none;
+    --key-basis: 48px;
+  }
+}
+@container keyboard (min-width: 966px) {
+  .keyRow[data-layout="symbols"] {
+    --arrow-display: none;
+    --key-basis: 48px;
+  }
+}
+@container keyboard (min-width: 1398px) {
+  .keyRow[data-layout="letters"] {
+    --arrow-display: none;
+    --key-basis: 48px;
+  }
+}
+.keyRow > button {
+  display: var(--arrow-display, inline-flex);
+}
+.keyStrip {
+  gap: 6px;
+}
+.keyStrip button {
+  min-width: var(--key-basis, var(--key));
+  flex-basis: var(--key-basis, var(--key));
 }

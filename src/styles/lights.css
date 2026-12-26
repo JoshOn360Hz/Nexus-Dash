@@ -107,10 +107,9 @@
 .lamp .dimmer b:after {
   content: "";
   position: absolute;
-  right: 5px;
-  top: 10%;
-  height: 80%;
-  mask-image: linear-gradient(black 13%, transparent 13% 87%, black 87%);
+  right: 6px;
+  top: 30%;
+  height: 40%;
   width: 4px;
   background: var(--a);
   border-radius: 5px;
@@ -134,7 +133,9 @@
   outline-offset: 2px;
 }
 .lamp .dimmer span {
+  margin-right: 6px;
   font-weight: 600;
+  text-shadow: 0 1px 3px #0006;
 }
 .lamp .dimmer:active b:after {
   background: white;

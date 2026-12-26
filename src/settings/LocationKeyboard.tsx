@@ -122,7 +122,10 @@ export function LocationKeyboard({
             <X />
           </button>
         </div>
-        <div className="keyRow">
+        <div
+          className="keyRow"
+          data-layout={limit ? "coordinates" : numbers ? "symbols" : "letters"}
+        >
           <button
             type="button"
             aria-label="Previous keys"

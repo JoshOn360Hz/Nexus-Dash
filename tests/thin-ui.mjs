@@ -319,21 +319,37 @@ try {
             "sectionIn",
           );
         }
-        if (width === 1024 || width === 1527) {
+        if ([1024, 1527, 2048, 2560].includes(width)) {
           const keyboard = page.locator(".locationKeyboard");
           const key = (name) =>
             keyboard.getByRole("button", { name, exact: true }).tap();
           await page.getByLabel("City", { exact: true }).tap();
           await metrics("Alphabet");
-          await key("Next keys");
-          await page.waitForTimeout(420);
-          assert(
-            (await keyboard
-              .locator(".keyStrip")
-              .evaluate((el) => el.scrollLeft)) > 0,
-          );
-          await key("Previous keys");
-          await page.waitForTimeout(420);
+          if (width === 1024) {
+            await key("Next keys");
+            await page.waitForTimeout(420);
+            assert(
+              (await keyboard
+                .locator(".keyStrip")
+                .evaluate((el) => el.scrollLeft)) > 0,
+            );
+            await key("Previous keys");
+            await page.waitForTimeout(420);
+          } else {
+            assert.equal(
+              await keyboard.locator(".keyRow>button:visible").count(),
+              0,
+            );
+            assert(
+              await keyboard
+                .locator(".keyStrip")
+                .evaluate(
+                  (el) =>
+                    el.children.length === 26 &&
+                    el.scrollWidth <= el.clientWidth,
+                ),
+            );
+          }
           await key("A");
           await key("b");
           await key("123");
@@ -345,6 +361,10 @@ try {
           const lon = page.getByLabel("Longitude", { exact: true });
           await lon.tap();
           await metrics("Numbers");
+          assert.equal(
+            await keyboard.locator(".keyRow>button:visible").count(),
+            0,
+          );
           await key("Clear");
           for (const k of "-2.5") await key(k);
           await key("Done");
