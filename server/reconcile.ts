@@ -6,13 +6,17 @@ type Pending = {
   action: Action;
   provider: string;
   ready: boolean;
+  climate: boolean;
+  matchedAt?: number;
   attempt: number;
   next: number;
 };
-const delays = (provider: string) =>
-  provider === "SB"
-    ? [2400, 5000, 9000, 15000]
-    : [900, 1900, 3800, 6500, 10000, 12000];
+const delays = ({ provider, climate }: Pending) =>
+  climate
+    ? [2000, 4000, 8000, 12000, 16000, 20000, 20000, 20000, 20000]
+    : provider === "SB"
+      ? [2400, 5000, 9000, 15000]
+      : [900, 1900, 3800, 6500, 10000, 12000];
 function overlaps(a: Action, b: Action, provider: string) {
   return (
     a.id === b.id &&
@@ -65,11 +69,16 @@ export function reconciliation(
           }
           for (const p of batch) {
             if (!pending.includes(p)) continue;
-            const d = state.devices.find((x) => x.id === p.action.id);
-            if (matches(d, p.action)) pending = pending.filter((x) => x !== p);
-            else if (p.next <= Date.now() + 150) {
-              const ms = delays(provider)[++p.attempt];
-              if (ms) p.next = Date.now() + ms;
+            // Only beginRead can confirm a command from a fresh sample.
+            if (p.next <= Date.now() + 150) {
+              const ms = delays(p)[++p.attempt];
+              if (
+                !ms &&
+                p.matchedAt !== undefined &&
+                p.attempt === delays(p).length
+              )
+                p.next = Date.now() + 6500;
+              else if (ms) p.next = Date.now() + ms;
               else {
                 pending = pending.filter((x) => x !== p);
                 state.missed = [
@@ -91,14 +100,22 @@ export function reconciliation(
     beginRead(provider: string) {
       const batch = pending.filter((p) => p.provider === provider && p.ready);
       return (rows: Device[]) => {
-        pending = pending.filter(
-          (p) =>
-            !batch.includes(p) ||
+        pending = pending.filter((p) => {
+          if (!batch.includes(p)) return true;
+          if (
             !matches(
               rows.find((d) => d.id === p.action.id),
               p.action,
-            ),
-        );
+            )
+          ) {
+            p.matchedAt = undefined;
+            return true;
+          }
+          // Homebridge can echo a write before Daikin's next status update.
+          if (!p.climate) return false;
+          p.matchedAt ??= Date.now();
+          return Date.now() - p.matchedAt < 6000;
+        });
         state.pending = pending.map((p) => p.action);
         schedule(provider);
       };
@@ -117,6 +134,7 @@ export function reconciliation(
       const entry: Pending = {
         provider,
         action,
+        climate: provider === "HB" && d.kind === "climate",
         ready: false,
         attempt: 0,
         next: 0,
@@ -139,7 +157,7 @@ export function reconciliation(
       }
       if (pending.includes(entry)) {
         entry.ready = true;
-        entry.next = Date.now() + delays(provider)[0];
+        entry.next = Date.now() + delays(entry)[0];
         schedule(provider);
       }
       return "Syncing";

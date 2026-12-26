@@ -38,7 +38,6 @@ export function App() {
   let [c, set] = useState(cached),
     [page, show] = useState(setupProtect ? "Security" : "Ambient"),
     [modal, open] = useState(setupProtect ? "Protect" : ""),
-    [editing, edit] = useState(false),
     [msg, notify] = useState(""),
     [scheduled, switchTo] = useState(""),
     t = useTime(),
@@ -93,7 +92,6 @@ export function App() {
       open(p);
       return;
     }
-    edit(false);
     show(p);
     open("");
   }
@@ -116,7 +114,7 @@ export function App() {
   useEffect(() => {
     let time = t.toTimeString().slice(0, 5),
       match = c.schedule.find((x) => x.time === time);
-    if (match && !editing && !modal) switchTo(match.id);
+    if (match && !modal) switchTo(match.id);
   }, [t.getHours(), t.getMinutes()]);
   useEffect(() => {
     function touch() {
@@ -128,7 +126,6 @@ export function App() {
         document.querySelector("dialog.picker[open]") ||
         locked ||
         modal ||
-        editing ||
         (e.target as HTMLElement).closest("[role=slider]") ||
         /INPUT|SELECT/.test((e.target as HTMLElement).tagName)
       )
@@ -141,7 +138,6 @@ export function App() {
       if (
         document.querySelector("dialog.picker[open]") ||
         locked ||
-        editing ||
         modal ||
         page === "Security" ||
         document.hidden
@@ -168,14 +164,9 @@ export function App() {
       window.removeEventListener("keydown", key);
       window.removeEventListener("pointerdown", touch);
     };
-  }, [c, page, editing, modal, locked, night]);
+  }, [c, page, modal, locked, night]);
   const ambient = page === "Ambient";
-  const gestures = useGestures(
-    ambient,
-    !!modal || editing || locked,
-    step,
-    open,
-  );
+  const gestures = useGestures(ambient, !!modal || locked, step, open);
   return (
     <main
       className={
@@ -255,7 +246,6 @@ export function App() {
               s={visible(s, c)}
               rooms={() => open("Rooms")}
               connected={s.devices.length > 0}
-              editing={edit}
               notify={notify}
             />
           ) : (

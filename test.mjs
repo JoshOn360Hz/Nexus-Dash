@@ -10,7 +10,7 @@ test("Config rejects invalid face IDs and coordinates", () => {
   assert(!config.safeParse({ ...c, lat: 91 }).success);
   assert(!config.safeParse({ ...c, faces: c.faces.slice(1) }).success);
 });
-test("Authenticated API, discovery, actions, preset results and camera relay", async (t) => {
+test("Authenticated API, discovery, actions and camera relay", async (t) => {
   let on = false,
     posts = 0;
   let fixture = createServer(async (req, res) => {
@@ -94,17 +94,14 @@ test("Authenticated API, discovery, actions, preset results and camera relay", a
   let [d] = await (await call("devices")).json();
   assert.equal(d.name, "Fixture");
   let bad = { id: d.id, key: "Brightness", value: 200 };
-  await call("devices/" + d.id + "/actions", bad);
-  assert.equal(posts, 0);
-  await call("presets", {
-    name: "Gaming",
-    actions: [{ id: d.id, key: "Power", value: true }, bad],
-  });
-  let results = await (await call("presets/Gaming/run", {})).json();
-  assert.deepEqual(
-    results.map((a) => a.result),
-    ["Syncing", "Unsupported or offline"],
+  const path = "devices/" + d.id + "/actions";
+  assert.equal(
+    (await (await call(path, bad)).json()).result,
+    "Unsupported or offline",
   );
+  assert.equal(posts, 0);
+  const power = await call(path, { key: "Power", value: true });
+  assert.equal((await power.json()).result, "Syncing");
   assert.equal(posts, 1);
   await new Promise((r) => setTimeout(r, 1200));
   assert.equal((await (await call("devices")).json())[0].state.Power, true);
@@ -267,7 +264,9 @@ test("Slow readings stay pending until confirmed and writes are never repeated",
       [
         "HB",
         async () => {
+          const confirm = sync.beginRead("HB");
           if (++reads === 2) d.state.Speed = 4;
+          confirm([d]);
         },
       ],
     ]),
@@ -377,4 +376,35 @@ test("Pending changes and visibility preferences never mutate device telemetry",
   assert.equal(result.devices[0].syncing, true);
   assert.deepEqual(state, { Mode: "Auto", Speed: 1 });
   assert.equal(snapshot.devices[0].room, "Home");
+});
+
+test("Homebridge AC ignores a brief power echo and waits for stable readings", async (t) => {
+  const { reconciliation } = await import("./server/reconcile.ts");
+  t.mock.timers.enable({ apis: ["Date", "setTimeout"] });
+  const device = {
+    id: "ac",
+    provider: "HB",
+    kind: "climate",
+    available: true,
+    state: { Power: false },
+  };
+  const state = { devices: [device] };
+  const sync = reconciliation(state, () => {}, new Map());
+  const action = { id: "ac", key: "Power", value: true };
+  const read = (Power) =>
+    sync.beginRead("HB")([{ ...device, state: { Power } }]);
+  await sync.send(device, action, async () => {});
+  read(true);
+  t.mock.timers.tick(3000);
+  read(false);
+  for (let i = 0; i < 20; i++) {
+    t.mock.timers.tick(3000);
+    await Promise.resolve();
+    read(false);
+  }
+  read(true);
+  assert.deepEqual(state.pending, [action]);
+  t.mock.timers.tick(6000);
+  read(true);
+  assert.deepEqual(state.pending, []);
 });

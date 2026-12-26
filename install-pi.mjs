@@ -142,7 +142,7 @@ async function install() {
     throw Error("Run without sudo as the desktop user.");
   if (!has("npm")) throw Error("Install npm first with sudo apt install npm");
   run("systemctl", "--user", "show", "--property=Version");
-  const missing = ["git", "chromium", "curl"].filter(
+  const missing = ["git", "chromium", "curl", "ffmpeg"].filter(
     (command) => !has(command),
   );
   if (missing.length) {

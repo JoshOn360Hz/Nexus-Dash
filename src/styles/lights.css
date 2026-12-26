@@ -8,9 +8,6 @@
   flex: none;
   flex-wrap: wrap;
 }
-.lighting > .row {
-  flex-wrap: wrap;
-}
 .lampGrid {
   display: grid;
   /* Up to three columns, with space for the bulb, title and power button. */

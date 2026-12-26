@@ -12,7 +12,7 @@ import { registerPlugins, pluginSettings } from "./server/plugins.ts";
 import { databasePath } from "./server/databasePath.ts";
 import { createStore } from "./server/store.ts";
 import { registerWeather } from "./server/weather.ts";
-import { action, config, preset, type Snapshot } from "./shared/contracts.ts";
+import { action, config, type Snapshot } from "./shared/contracts.ts";
 import { keys } from "./shared/plugins.ts";
 const env = process.env,
   host = env.HOST || "127.0.0.1",
@@ -30,11 +30,10 @@ await app.register(cookie, { secret: randomBytes(32) });
 await app.register(websocket, { options: { maxPayload: 1024 } });
 await app.register(rate, { global: false });
 const store = createStore(databasePath);
-const { get, put, display } = store;
+const { put, display } = store;
 const state: Snapshot = {
   devices: [],
   health: { Gateway: "Disabled" },
-  presets: get("presets") || [],
 };
 const broadcast = () => {
   for (let s of app.websocketServer.clients)
@@ -64,20 +63,5 @@ keys.forEach(activate);
 app.post<{ Params: { id: string } }>("/api/devices/:id/actions", async (r) =>
   run(action.parse({ ...(r.body as object), id: r.params.id })),
 );
-app.get("/api/presets", async () => state.presets);
-app.post("/api/presets", async (r) => {
-  let item = preset.parse(r.body);
-  state.presets = [...state.presets.filter((x) => x.name !== item.name), item];
-  put("presets", state.presets);
-  broadcast();
-  return item;
-});
-app.post<{ Params: { id: string } }>("/api/presets/:id/run", async (r) => {
-  let results = [];
-  for (let a of state.presets.find((x) => x.name === r.params.id)?.actions ||
-    [])
-    results.push(await run(a));
-  return results;
-});
 await app.register(files, { root: resolve("dist") });
 await app.listen({ port, host });

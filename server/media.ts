@@ -1,3 +1,4 @@
+import { Readable } from "node:stream";
 import { execFile, spawn } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
@@ -144,4 +145,66 @@ export async function play(name: string, source: string, signal: AbortSignal) {
   } finally {
     clearTimeout(timeout);
   }
+}
+
+// Pipe media only so camera credentials stay out of process arguments.
+export function compatibleVideo(
+  input: ReadableStream<Uint8Array>,
+  signal: AbortSignal,
+) {
+  const child = spawn(
+    "ffmpeg",
+    [
+      "-loglevel",
+      "error",
+      "-analyzeduration",
+      "500000",
+      "-probesize",
+      "262144",
+      "-threads",
+      "2",
+      "-i",
+      "pipe:0",
+      "-map",
+      "0:v:0",
+      "-map",
+      "0:a:0?",
+      "-vf",
+      "fps=12",
+      "-pix_fmt",
+      "yuv420p",
+      "-c:v",
+      "libx264",
+      "-threads",
+      "2",
+      "-preset",
+      "ultrafast",
+      "-tune",
+      "zerolatency",
+      "-g",
+      "12",
+      "-c:a",
+      "aac",
+      "-movflags",
+      "frag_keyframe+empty_moov+default_base_moof",
+      "-f",
+      "mp4",
+      "pipe:1",
+    ],
+    { windowsHide: true, stdio: ["pipe", "pipe", "ignore"] },
+  );
+  const source = Readable.from(input);
+  const stop = () => {
+    source.destroy();
+    child.kill();
+    signal.removeEventListener("abort", stop);
+  };
+  child.once("error", () => child.stdout.destroy(Error("FFmpeg unavailable")));
+  child.stdout.once("close", stop);
+  child.stdin.once("error", stop);
+  source.once("error", stop);
+  signal.addEventListener("abort", stop, { once: true });
+  if (signal.aborted) stop();
+  else source.pipe(child.stdin);
+  return child.stdout;
 }

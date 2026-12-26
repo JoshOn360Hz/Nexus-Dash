@@ -7,7 +7,7 @@ import {
   type Snapshot,
 } from "../shared/contracts.ts";
 import type { Plugin } from "../shared/plugins.ts";
-import { stopMedia } from "./media.ts";
+import { compatibleVideo, stopMedia } from "./media.ts";
 import type { pluginSettings } from "./plugins.ts";
 import { Protect, ProtectError, discover } from "./protect.ts";
 import { createAdapters, mapDevice } from "./providers.ts";
@@ -53,7 +53,7 @@ export function createDeviceManager(
   }
   app.get<{
     Params: { id: string; kind: string };
-    Querystring: { focus: string };
+    Querystring: { focus: string; h264?: string };
   }>("/api/protect/:kind/:id", async (r, p) => {
     const { id, kind } = r.params;
     if (!protect || !state.cameras?.some((c) => c.id === id && c.online))
@@ -63,12 +63,16 @@ export function createDeviceManager(
     if (kind !== "live") return p.code(404).send({});
     const abort = new AbortController();
     p.raw.once("close", () => abort.abort());
+    const convert = r.query.h264 === "1" && r.query.focus === "1";
     const stream = await protect.stream(
       id,
-      r.query.focus === "1",
+      !convert && r.query.focus === "1",
       abort.signal,
     );
-    return p.header("Accept-Ranges", "none").type("video/mp4").send(stream);
+    return p
+      .header("Accept-Ranges", "none")
+      .type("video/mp4")
+      .send(convert ? compatibleVideo(stream, abort.signal) : stream);
   });
 
   const sync = reconciliation(state, broadcast, refresh);
@@ -132,6 +136,23 @@ export function createDeviceManager(
     async () =>
       state.cameras ??
       cameras.map((name, i) => ({ name, path: "/api/feed/" + i })),
+  );
+  app.get<{ Params: { id: string } }>(
+    "/api/feed/snapshot/:id",
+    async (r, p) => {
+      if (!gateway || !/^[0-3]$/.test(r.params.id)) return p.code(503).send({});
+      const response = await fetch(
+        gateway + "/api/frame.jpeg?src=cam" + r.params.id + "_low",
+        { redirect: "error", signal: AbortSignal.timeout(4500) },
+      );
+      if (
+        !response.ok ||
+        !response.body ||
+        !response.headers.get("content-type")?.includes("image/jpeg")
+      )
+        return p.code(502).send({});
+      return p.type("image/jpeg").send(response.body);
+    },
   );
   app.addContentTypeParser(
     "application/sdp",

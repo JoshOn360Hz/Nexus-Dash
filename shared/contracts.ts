@@ -129,11 +129,6 @@ export const action = z.object({
   value: z.union([z.boolean(), z.number(), z.string().max(80)]),
 });
 export type Action = z.infer<typeof action>;
-export const preset = z.object({
-  name: z.string().trim().min(1).max(50),
-  actions: z.array(action).min(1).max(24),
-});
-export type Preset = z.infer<typeof preset>;
 export const cameras = ["Camera 1", "Camera 2", "Camera 3", "Camera 4"];
 export type Camera = { id: string; name: string; online: boolean };
 export type Snapshot = {
@@ -141,7 +136,6 @@ export type Snapshot = {
   missed?: Action[];
   cameras?: Camera[];
   devices: Device[];
-  presets: Preset[];
   health: Record<string, string>;
 };
 export function accepts(d: Device | undefined, a: Action) {

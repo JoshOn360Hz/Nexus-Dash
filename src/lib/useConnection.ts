@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useState } from "react";
 import { type Config, config, type Snapshot } from "../../shared/contracts";
 import { api } from "./api";
 
-const empty: Snapshot = { devices: [], health: {}, presets: [] };
+const empty: Snapshot = { devices: [], health: {} };
 export function useConnection(path: string, apply: (data: Config) => void) {
   const [locked, lock] = useState(false),
     [online, connect] = useState(false),

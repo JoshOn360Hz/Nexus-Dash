@@ -24,6 +24,7 @@ export function ProtectVideo({
       return;
     }
     const id = encodeURIComponent(camera.id);
+    let compatible = false;
     let controller: AbortController | undefined;
     let retry = 0,
       snapshot = 0,
@@ -52,6 +53,11 @@ export function ProtectVideo({
       function fallback() {
         if (!active) return;
         stop();
+        if (focus && !compatible) {
+          compatible = true;
+          retry = window.setTimeout(start, 0);
+          return;
+        }
         set("Live unavailable");
         function tick() {
           show("/api/protect/snapshot/" + id + "?t=" + Date.now());
@@ -77,14 +83,19 @@ export function ProtectVideo({
       const signal = controller.signal;
       void playLive(
         el,
-        "/api/protect/live/" + id + "?focus=" + Number(focus),
+        "/api/protect/live/" +
+          id +
+          "?focus=" +
+          Number(focus) +
+          "&h264=" +
+          Number(compatible),
         signal,
       ).catch(() => {
         if (!signal.aborted) fallback();
       });
 
       watch = window.setInterval(() => {
-        if (el.currentTime <= last) fallback();
+        if (!signal.aborted && el.currentTime <= last) fallback();
         else last = el.currentTime;
       }, 8000);
     }

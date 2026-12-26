@@ -143,6 +143,8 @@ export class Protect {
     url.hostname = await localAddress(
       new URL(this.values.PROTECT_URL).hostname,
     );
+    // Keep RTSPS over TLS. The helper cannot decode Protect's additional SRTP layer.
+    url.searchParams.delete("enableSrtp");
     if (!url.port) url.port = "7441";
     // Protect uses a separate, usually self-signed, RTSPS endpoint on the same console.
     return url.href.replace(/^rtsps:/, "rtspx:") + "#backchannel=0";

@@ -8,7 +8,7 @@ import {
   Volume2,
   VolumeX,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { type Camera, cameras } from "../../shared/contracts";
 import { GatewayVideo } from "./GatewayVideo";
 import { ProtectVideo } from "./ProtectVideo";
@@ -63,16 +63,11 @@ export function Security({
       /* Session-only selection. */
     }
   }
-  function feed(k: number, focus = false) {
+  function feed(k: number) {
     return direct ? (
-      <ProtectVideo
-        key={rows[k].id}
-        camera={rows[k]}
-        focus={focus}
-        muted={!focus || mute}
-      />
+      <ProtectVideo key={rows[k].id} camera={rows[k]} focus muted={mute} />
     ) : (
-      <GatewayVideo key={k} i={k} focus={focus} muted={!focus || mute} />
+      <GatewayVideo key={k} i={k} focus muted={mute} />
     );
   }
   if (!rows.length)
@@ -94,7 +89,7 @@ export function Security({
 
   return (
     <div className="watchDesk">
-      <div className="watchMain">{feed(i, true)}</div>
+      <div className="watchMain">{feed(i)}</div>
       <section className="watchPanel">
         <div className="watchTitle">
           <div>
@@ -150,7 +145,7 @@ export function Security({
                   aria-label={"View " + rows[k].name}
                   onClick={() => pick(rows[k].id)}
                 >
-                  {feed(k)}
+                  <CameraPreview camera={rows[k]} direct={direct} />
                   <span>
                     <b>{rows[k].name}</b>
                     <ChevronRight />
@@ -161,6 +156,47 @@ export function Security({
           </>
         )}
       </section>
+    </div>
+  );
+}
+
+function CameraPreview({
+  camera,
+  direct,
+}: {
+  camera: Camera;
+  direct: boolean;
+}) {
+  const [stamp, refresh] = useState(Date.now);
+  const [failed, fail] = useState(false);
+  useEffect(() => {
+    if (!camera.online) return;
+    const update = () => {
+      if (!document.hidden) refresh(Date.now());
+    };
+    const timer = window.setInterval(update, 5000);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, [camera.online]);
+  const path = direct ? "/api/protect/snapshot/" : "/api/feed/snapshot/";
+  return (
+    <div className="feed">
+      {camera.online && (
+        <img
+          alt=""
+          hidden={failed}
+          src={path + encodeURIComponent(camera.id) + "?t=" + stamp}
+          onLoad={() => fail(false)}
+          onError={() => fail(true)}
+        />
+      )}
+      {(!camera.online || failed) && <Cctv />}
+      <small>
+        {!camera.online ? "Offline" : failed ? "Unavailable" : "Snapshot"}
+      </small>
     </div>
   );
 }

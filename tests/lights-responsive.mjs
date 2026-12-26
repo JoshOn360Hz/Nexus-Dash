@@ -48,7 +48,6 @@ try {
       JSON.stringify({
         devices: [...devices, ...extra],
         health: {},
-        presets: [],
       }),
     ),
   );
