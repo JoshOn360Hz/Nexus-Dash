@@ -153,7 +153,7 @@ try {
       ]
         .filter((e) => e.clientHeight && e.clientWidth)
         .map((e) => [
-          e.className,
+          e.className || e.tagName + e.textContent.slice(0, 16),
           e.scrollWidth - e.clientWidth,
           e.scrollHeight - e.clientHeight,
         ])
@@ -239,12 +239,47 @@ try {
       "Backups",
       "Updates",
     ]) {
+      if (width === 1527 && name === "Weather")
+        await page.emulateMedia({ reducedMotion: "no-preference" });
       await btn("Back to settings").click();
       await page
         .locator(".sectionCards")
         .getByText(name, { exact: true })
         .click();
       await metrics(name + "Settings");
+      if (name === "Weather") {
+        if (width === 1527) {
+          assert.equal(
+            await page
+              .locator(".settingsBody")
+              .evaluate((el) => getComputedStyle(el).animationName),
+            "sectionIn",
+          );
+        }
+        await btn("Fahrenheit").click();
+        if (width === 1527) {
+          await page.waitForTimeout(330);
+          assert(
+            (await page
+              .locator(".unitChoice")
+              .evaluate(
+                (el) =>
+                  new DOMMatrix(getComputedStyle(el, "::before").transform).m41,
+              )) > 0,
+          );
+          await page.emulateMedia({ reducedMotion: "reduce" });
+        }
+        assert.equal(await page.locator(".unitSymbol").textContent(), "°F");
+        await btn("Celsius").click();
+      }
+      if (name === "Night mode") {
+        await btn("Increase Hour").click();
+        assert.equal(
+          await page.locator(".nightTimeline strong").textContent(),
+          "8h per night",
+        );
+        await btn("Decrease Hour").click();
+      }
     }
     if (width === 1527) {
       const client = await page.context().newCDPSession(page);

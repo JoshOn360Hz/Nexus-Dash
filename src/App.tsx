@@ -3,7 +3,7 @@ import { DoorbellPopup, useDoorbell } from "./security/DoorbellPopup";
 import { UpdateBadge } from "./settings/UpdateSettings";
 import { useClimateCommands } from "./climate/useClimateCommands";
 import { useQuery } from "@tanstack/react-query";
-import { SlidersHorizontal } from "lucide-react";
+
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { type Config, afterDark, config, defaults } from "../shared/contracts";
 import type { WeatherState } from "../shared/weather";
@@ -209,6 +209,14 @@ export function App() {
       }
       {...gestures}
     >
+      <button
+        className="settingsPull"
+        aria-label="Settings"
+        onClick={() => open("Settings")}
+      >
+        <i />
+        <UpdateBadge online={online} />
+      </button>
       <PageDeck {...{ page, nearby, dragging }} background={backdrop(f)}>
         {(page, active) => {
           const ambient = page === "Home";
@@ -223,13 +231,6 @@ export function App() {
                   >
                     <i className={online ? "live" : ""} />
                     {online ? "Connected" : "Offline · Retry"}
-                  </button>
-                  <button
-                    aria-label="Settings"
-                    onClick={() => open("Settings")}
-                  >
-                    <SlidersHorizontal />
-                    <UpdateBadge online={online} />
                   </button>
                 </div>
               </header>

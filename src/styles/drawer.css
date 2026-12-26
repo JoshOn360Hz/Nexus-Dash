@@ -1,4 +1,5 @@
 dialog .preferences {
+  overflow: clip;
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) 44px;
   background: var(--bg);
@@ -24,12 +25,6 @@ dialog .preferences {
   flex-direction: column;
   gap: clamp(14px, 4vh, 32px);
   border: 1px solid var(--line);
-  border-radius: 1.5em;
-  background: linear-gradient(
-    155deg,
-    color-mix(in srgb, var(--a) 6%, var(--surface)),
-    var(--surface)
-  );
   font-weight: 550;
   font-size: clamp(18px, 1.3vw, 30px);
   scroll-snap-align: start;
@@ -37,11 +32,8 @@ dialog .preferences {
 .sectionCards button > span:first-child {
   display: grid;
   place-items: center;
-  color: var(--a);
-  background: color-mix(in srgb, var(--a) 11%, transparent);
-  width: 3.4em;
+
   aspect-ratio: 1;
-  border-radius: 35%;
 }
 .sectionCards button span:first-child svg {
   width: 1.75em;
@@ -140,16 +132,6 @@ dialog .preferences .settingsBody {
   .settingsBody .assignment button {
     min-width: 0;
   }
-  .settingsBody[data-section="Weather"] .stack > .row,
-  .settingsBody[data-section="Weather"] .setting {
-    flex-wrap: wrap;
-  }
-  .settingsBody[data-section="Weather"] .row label {
-    flex: 1;
-  }
-  .settingsBody[data-section="Weather"] form input {
-    flex: 1;
-  }
   .settingsBody .editor {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     gap: 1.25rem;
@@ -158,6 +140,11 @@ dialog .preferences .settingsBody {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-content: start;
+  }
+  .preferences .settingsBody .editor > .stack:has(.switches) {
+    align-self: stretch;
+    align-content: space-between;
+    gap: clamp(7px, 2vh, 20px);
   }
   .settingsBody
     .editor
@@ -214,24 +201,6 @@ dialog .preferences .settingsBody {
 }
 
 @media (min-width: 1180px) {
-  .settingsBody[data-section="Weather"] .stack > div.row {
-    display: contents;
-  }
-  .settingsBody[data-section="Weather"] .stack > div.row label {
-    display: grid;
-    gap: 0.5rem;
-  }
-  dialog
-    .preferences
-    .settingsBody[data-section="Weather"]
-    > .stack:not(.updatePanel)
-    > .setting {
-    grid-column: span 2;
-  }
-  .settingsBody[data-section="Weather"] .row label input {
-    width: 100%;
-    max-width: none;
-  }
   .settingsBody .timepair {
     flex-wrap: wrap;
   }
@@ -246,5 +215,231 @@ dialog .preferences .settingsBody {
   }
   .preferences .settingsBody .editor .preview {
     height: calc(100dvh - 175px);
+  }
+}
+
+/* Section artwork uses the selected accent as the common highlight. */
+.preferences .sectionCards button {
+  --tone: var(--a);
+  isolation: isolate;
+  overflow: hidden;
+  padding: 1.1em;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 0.2em;
+  border-radius: 1.15em;
+  text-align: left;
+  background:
+    radial-gradient(
+      ellipse at 78% 0%,
+      color-mix(in srgb, var(--tone) 24%, transparent),
+      transparent 72%
+    ),
+    linear-gradient(155deg, #282e3a, #1a1f2b 75%);
+  box-shadow:
+    inset 0 1px #ffffff0d,
+    0 8px 20px #0002;
+}
+.sectionCards button:nth-child(2) {
+  --tone: #b5abff;
+}
+.sectionCards button:nth-child(3) {
+  --tone: #85ceff;
+}
+.sectionCards button:nth-child(4) {
+  --tone: #87e6d0;
+}
+.sectionCards button:nth-child(5) {
+  --tone: #ffbe92;
+}
+.sectionCards button:nth-child(6) {
+  --tone: #a7c1ff;
+}
+.sectionCards button:nth-child(7) {
+  --tone: #f9a9bd;
+}
+.sectionCards button:nth-child(8) {
+  --tone: #83ddd0;
+}
+.sectionCards button:nth-child(9) {
+  --tone: #b7c8fa;
+}
+.preferences .sectionCards button > span:first-child {
+  position: absolute;
+  top: 10%;
+  left: 8%;
+  width: 3em;
+  color: var(--tone);
+  border-radius: 1em;
+  background: color-mix(in srgb, var(--tone) 13%, #1c202b);
+  border: 1px solid color-mix(in srgb, var(--tone) 20%, transparent);
+}
+.sectionCards button:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: -53%;
+  right: -49%;
+  width: 120%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle,
+    color-mix(in srgb, var(--tone) 18%, transparent) 0 1px,
+    transparent 1.5px 8%
+  );
+  mask-image: linear-gradient(220deg, black 45%, transparent 81%);
+}
+.sectionCards button strong {
+  font-size: 1.1em;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+.sectionCards button small {
+  font-size: 0.77em;
+  color: #bec6d6;
+  font-weight: 400;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sectionCards .cardArrow {
+  position: absolute;
+  right: 0.9em;
+  top: 1.2em;
+  color: #e0e6f0;
+  width: 1em;
+}
+.sectionCards .updateBadge {
+  position: absolute;
+  top: 12%;
+  left: 31%;
+  background: var(--a);
+  border-radius: 50%;
+  width: 12px;
+  height: 12px;
+}
+.preferences .sectionCards button:is(:focus-visible, :active) {
+  border-color: var(--a);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .preferences .sectionCards button:hover {
+    border-color: var(--a);
+    transform: translateY(-4px);
+  }
+  .preferences .sectionCards button:active {
+    transform: scale(0.97);
+  }
+  .sectionCards button:before {
+    transition: transform 0.45s ease;
+  }
+  .sectionCards button:hover:before {
+    transform: translate(-5%, 5%);
+  }
+}
+.scheduleCards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 1.25vw, 34px);
+  min-height: 100%;
+  grid-template-rows: 1fr;
+}
+.scheduleCards section {
+  min-width: 0;
+}
+.scheduleCards section > button,
+.scheduleCards .stateButton {
+  width: 100%;
+  min-height: clamp(48px, 10vh, 78px);
+  padding: 0.7em 1em;
+}
+.scheduleCards section :is(.stateButton, .choice) {
+  justify-content: space-between;
+}
+.scheduleCards .row {
+  grid-column: 1/-1;
+  flex-wrap: wrap;
+  padding: 0.75rem;
+  background: var(--surface);
+  border-radius: 1rem;
+}
+.scheduleCards .row .choice:not(.time .choice) {
+  flex: 1;
+}
+.preferences .settingsBody .stateButton[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--a) 12%, var(--surface));
+  color: var(--a);
+  border: 1px solid color-mix(in srgb, var(--a) 32%, transparent);
+}
+.preferences .settingsBody .stateButton[aria-pressed="true"] strong {
+  background: var(--a);
+  color: #161923;
+}
+.preferences
+  .settingsBody
+  :is(
+    .stateButton,
+    .choice,
+    .setting,
+    .assignment,
+    .catalog button,
+    .backupActions > *
+  ) {
+  border-radius: 1rem;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+}
+.preferences
+  .settingsBody
+  :is(.assignment, .catalog button, .backupActions > *) {
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.preferences
+  .settingsBody
+  :is(
+    .assignment:focus-within,
+    .catalog button:hover,
+    .backupActions > *:hover
+  ) {
+  border-color: var(--a);
+}
+.updateEmpty {
+  min-height: 100%;
+  background: var(--surface);
+  border-radius: 1.35em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65em;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1em;
+}
+.updateEmpty svg {
+  width: 2.3em;
+  height: 2.3em;
+  color: var(--a);
+}
+.preferences .settingsBody .updatePanel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1.35em;
+  padding: 1em;
+}
+@media (max-width: 1050px) {
+  .scheduleCards {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+}
+@media (max-height: 480px) {
+  .preferences .sectionCards button {
+    padding: 1em;
+  }
+  .preferences .sectionCards button > span:first-child {
+    width: 2.7em;
   }
 }

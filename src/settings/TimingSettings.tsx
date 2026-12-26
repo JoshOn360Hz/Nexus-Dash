@@ -1,15 +1,22 @@
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, Clock3, Repeat2, CalendarClock } from "lucide-react";
 import { Choice } from "../components/Choice";
 import { TimePicker } from "../components/TimePicker";
 import type { SettingsProps } from "./settingsTypes";
 
 export function TimingSettings({ c, set }: SettingsProps) {
   return (
-    <div className="stack">
-      <h2>Display timing</h2>
+    <div className="scheduleCards">
       {(["idle", "rotate"] as const).map((k) => (
-        <div className="setting" key={k}>
-          {k === "idle" ? "Return to clock" : "Rotate screens"}
+        <section key={k}>
+          <h2>
+            {k === "idle" ? <Clock3 /> : <Repeat2 />}
+            {k === "idle" ? "Return to clock" : "Rotate screens"}
+          </h2>
+          <p>
+            {k === "idle"
+              ? "Return to Home after a period of inactivity."
+              : "Cycle through Home, Lights and Climate."}
+          </p>
           <Choice
             title="Interval"
             options={[
@@ -29,10 +36,14 @@ export function TimingSettings({ c, set }: SettingsProps) {
             }
             change={(v) => set({ ...c, [k]: +v })}
           />
-        </div>
+        </section>
       ))}
-      <div className="setting">
-        Face schedules
+      <section>
+        <h2>
+          <CalendarClock />
+          Face schedules
+        </h2>
+        <p>Switch clock faces at specific times.</p>
         <button
           onClick={() =>
             set({
@@ -44,7 +55,7 @@ export function TimingSettings({ c, set }: SettingsProps) {
           <Plus />
           Add schedule
         </button>
-      </div>
+      </section>
       {c.schedule.map((x, j) => (
         <div className="row" key={j}>
           <TimePicker

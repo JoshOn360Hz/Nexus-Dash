@@ -2,6 +2,7 @@ import { DoorbellSettings } from "./DoorbellSettings";
 import { UpdateBadge, UpdateSettings } from "./UpdateSettings";
 import {
   ArrowLeft,
+  ChevronRight,
   Download,
   BellRing,
   Archive,
@@ -65,14 +66,33 @@ function DrawerGrip({ close }: { close: () => void }) {
 }
 
 function SettingsMenu({
+  c,
+  s,
   online,
   open,
   hidden,
 }: {
   online: boolean;
   open: (page: string) => void;
+  c: Config;
+  s: Snapshot;
   hidden: boolean;
 }) {
+  const labels: Record<keyof typeof sections, string> = {
+    Faces:
+      c.faces.find((face) => face.id === c.active)?.name || "Clock & widgets",
+    "Night mode": c.night.enabled ? c.night.start + " – " + c.night.end : "Off",
+    Weather:
+      (c.location.split(",")[0] || "Weather") +
+      " · °" +
+      (c.fahrenheit ? "F" : "C"),
+    Timing: c.rotate ? "Rotate every " + c.rotate + "s" : "Screen schedules",
+    Rooms: s.devices.length + " device" + (s.devices.length === 1 ? "" : "s"),
+    Plugins: "Connections",
+    Doorbell: s.bellReady ? "Listening" : "Video & chime",
+    Backups: "Import & export",
+    Updates: "System software",
+  };
   const rail = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = rail.current!;
@@ -93,11 +113,13 @@ function SettingsMenu({
   return (
     <div ref={rail} hidden={hidden} className="sectionCards">
       {Object.entries(sections).map(([name, Icon]) => (
-        <button key={name} onClick={() => open(name)}>
+        <button aria-label={name} key={name} onClick={() => open(name)}>
           <span>
             <Icon />
           </span>
-          {name}
+          <strong>{name}</strong>
+          <small>{labels[name as keyof typeof sections]}</small>
+          <ChevronRight className="cardArrow" />
           {name === "Updates" && <UpdateBadge online={online} />}
         </button>
       ))}
@@ -157,7 +179,7 @@ export function Editor({
       className="preferences"
       style={{ "--a": f.accent, "--plot": f.accent } as CSSProperties}
     >
-      <SettingsMenu online={online} open={open} hidden={!!page} />
+      <SettingsMenu c={c} s={s} online={online} open={open} hidden={!!page} />
       {(page || dirty) && (
         <div className="drawerActions">
           {page && (

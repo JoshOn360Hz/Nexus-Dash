@@ -62,7 +62,8 @@ export function UpdateSettings({ dirty }: { dirty: boolean }) {
     );
   if (!info.enabled)
     return (
-      <div className="stack">
+      <div className="updateEmpty">
+        <ArrowDownToLine />
         <h2>Updates</h2>
         <p>Available on the Pi after running the latest Nexus installer.</p>
       </div>

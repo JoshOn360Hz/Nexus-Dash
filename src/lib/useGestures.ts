@@ -52,7 +52,7 @@ export function useGestures(
       p.down = true;
       p.x = e.clientX;
       p.y = e.clientY;
-      if (home && !target.closest("header"))
+      if (home && !target.closest("header,.settingsPull"))
         p.timer = window.setTimeout(() => {
           p.block = true;
           p.down = false;
