@@ -108,6 +108,13 @@ WantedBy=default.target
 `;
 }
 
+export function kioskLauncher() {
+  return `#!/bin/sh
+until curl -fsS --max-time 3 ${endpoint}/api/ping >/dev/null 2>&1; do sleep 2; done
+exec chromium --kiosk --app="${endpoint}/" --password-store=basic --no-first-run --no-default-browser-check --noerrdialogs --user-data-dir="$HOME/.local/share/nexus/chromium"
+`;
+}
+
 async function install() {
   const args = process.argv.slice(2);
   if (args.includes("--help")) {
@@ -189,14 +196,7 @@ async function install() {
       );
     await sleep(1000);
   }
-  write(
-    join(appData, "kiosk.sh"),
-    `#!/bin/sh
-until curl -fsS --max-time 3 ${endpoint}/api/ping >/dev/null 2>&1; do sleep 2; done
-exec chromium --kiosk --no-first-run --no-default-browser-check --noerrdialogs \\
-  --user-data-dir="$HOME/.local/share/nexus/chromium" ${endpoint}/
-`,
-  );
+  write(join(appData, "kiosk.sh"), kioskLauncher());
   const autostart = join(config, "labwc/autostart");
   const original = existsSync(autostart) ? readFileSync(autostart, "utf8") : "";
   const updated = withKiosk(original);

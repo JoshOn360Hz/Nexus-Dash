@@ -16,7 +16,7 @@ try {
     id: String(i),
     name: i === 2 ? "Long living room ceiling light" : "Light " + (i + 1),
     kind: "light",
-    room: "Home",
+    room: i < 3 ? "Home" : "Office",
     available: true,
     state: { Power: i !== 3, Brightness: 100, Hue: 258, Saturation: 90 },
     capabilities: {
@@ -26,9 +26,31 @@ try {
       Saturation: [0, 100],
     },
   }));
-  await page.route("**/api/**", (route) => route.fulfill({ json: defaults() }));
+
+  const config = defaults();
+  config.hiddenDevices = ["hidden"];
+  const actions = [];
+  const extra = [
+    { ...devices[0], id: "hidden" },
+    { ...devices[0], id: "ac", kind: "climate" },
+  ];
+  await page.route("**/api/**", (route) => {
+    const req = route.request();
+    if (req.url().endsWith("/actions")) {
+      actions.push([req.url().split("/").at(-2), req.postDataJSON()]);
+      return route.fulfill({ json: { result: "Syncing" } });
+    }
+    return route.fulfill({ json: config });
+  });
+
   await page.routeWebSocket("**/api/events", (ws) =>
-    ws.send(JSON.stringify({ devices, health: {}, presets: [] })),
+    ws.send(
+      JSON.stringify({
+        devices: [...devices, ...extra],
+        health: {},
+        presets: [],
+      }),
+    ),
   );
   await page.goto("http://127.0.0.1:4317/");
   await page.getByText("Connected", { exact: true }).first().waitFor();
@@ -110,6 +132,36 @@ try {
         }),
     );
   }
+
+  await page.setViewportSize({ width: 1366, height: 768 });
+  const tap = (name) =>
+    page.getByRole("button", { name, exact: true }).first().tap();
+  await tap("All on");
+  await page.waitForFunction(
+    () => !document.querySelector(".lightGroupPower button").disabled,
+  );
+  assert.deepEqual(actions.splice(0), [["3", { key: "Power", value: true }]]);
+  await tap("All off");
+  await page.waitForFunction(
+    () => !document.querySelector(".lightGroupPower button").disabled,
+  );
+  assert.deepEqual(
+    actions
+      .splice(0)
+      .map(([id, a]) => [id, a.key, a.value])
+      .sort(),
+    ["0", "1", "2", "4", "5"].map((id) => [id, "Power", false]),
+  );
+  await tap("Room · All rooms");
+  await tap("Office");
+  await tap("All off");
+  await page.waitForFunction(
+    () => !document.querySelector(".lightGroupPower button").disabled,
+  );
+  assert.deepEqual(actions.map(([id]) => id).sort(), ["4", "5"]);
+  console.log(
+    "Group on, off, hidden devices, room filtering and mixed state passed",
+  );
 } finally {
   await browser.close();
   await server.close();

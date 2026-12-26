@@ -10,7 +10,12 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { checkoutPath, serviceUnit, withKiosk } from "../install-pi.mjs";
+import {
+  kioskLauncher,
+  checkoutPath,
+  serviceUnit,
+  withKiosk,
+} from "../install-pi.mjs";
 
 test("Installer detects Nexus, keeps edits and refuses unrelated folders", (t) => {
   const userHome = mkdtempSync(join(tmpdir(), "nexus-installer-"));
@@ -56,4 +61,16 @@ test("Kiosk autostart is additive and repeatable", () => {
   assert.throws(() =>
     serviceUnit("/tmp/a\nExecStart=anything", "/usr/bin/node"),
   );
+});
+
+test("Chromium receives the dashboard URL and dedicated profile in one invocation", () => {
+  const lines = kioskLauncher().trim().split("\n");
+  const command = lines.at(-1);
+  assert.ok(
+    command.startsWith('exec chromium --kiosk --app="http://127.0.0.1:4280/" '),
+  );
+  assert.ok(
+    command.includes('--user-data-dir="$HOME/.local/share/nexus/chromium"'),
+  );
+  assert.ok(lines.some((line) => line.includes("/api/ping")));
 });

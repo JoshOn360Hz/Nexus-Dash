@@ -12,6 +12,7 @@ import { Choice } from "../components/Choice";
 import { api } from "../lib/api";
 import { marks } from "../settings/pluginIcons";
 import { Light } from "./Light";
+import { LightGroupPower } from "./LightGroupPower";
 import { PresetControl } from "./PresetControl";
 
 export function Home({
@@ -180,6 +181,9 @@ export function Home({
   const choices = ["", ...new Set(lights.map((x) => x.room))];
   const active = choices.includes(room) ? room : "";
   const shown = lights.filter((l) => !active || l.room === active);
+  const controllable = shown.filter(
+    (light) => light.capabilities.Power?.length,
+  );
   return (
     <div className="lighting">
       <div className="lightTools">
@@ -196,9 +200,16 @@ export function Home({
           <DoorClosed />
           Manage rooms
         </button>
+        {!presets && controllable.length > 0 && (
+          <LightGroupPower
+            lights={controllable}
+            room={active}
+            notify={notify}
+          />
+        )}
         {!!ds.length && (
           <button
-            className="ml-auto"
+            className={presets || !controllable.length ? "ml-auto" : undefined}
             aria-pressed={presets}
             onClick={() => showPresets(!presets)}
           >
