@@ -56,3 +56,17 @@ ssh -N -L 4280:127.0.0.1:4280 pi@homebridge.local
 ```
 
 Leave the terminal open and visit [http://127.0.0.1:4280](http://127.0.0.1:4280). Changes you save there apply to the Pi’s dashboard. Press `Ctrl+C` in the terminal when finished.
+
+## Update Nexus
+
+The Pi checks GitHub’s `main` branch after startup and every six hours. Open **Settings → Updates** to check immediately, review the latest commits and confirm installation. Keep the Pi powered on until the dashboard reloads. Your original checkout holds the database, encryption key and environment file. The updater builds separately and switches back if startup fails.
+
+For a manual update over SSH, run `systemctl --user start nexus-update@latest.service`. For a check only, use `systemctl --user start nexus-update@check.service`. The Pi user needs non-interactive Git access to the repository.
+
+For a Pi installed before OTA support, run the following once after pushing this version.
+
+```sh
+cd ~/Nexus-Dash
+export PATH="/opt/homebridge/bin:$PATH"
+git pull --ff-only && node install-pi.mjs
+```

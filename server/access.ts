@@ -1,3 +1,4 @@
+import { revision } from "./updates.ts";
 import type { FastifyInstance } from "fastify";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
@@ -39,7 +40,7 @@ export function registerAccess(
       .code(err instanceof z.ZodError ? 400 : err.statusCode || 502)
       .send({ error: "Request failed" }),
   );
-  app.get("/api/ping", async () => ({ ok: true }));
+  app.get("/api/ping", async () => ({ ok: true, revision }));
   app.post(
     "/api/login",
     { config: { rateLimit: { max: 6, timeWindow: "1 minute" } } },

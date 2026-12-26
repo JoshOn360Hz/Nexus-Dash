@@ -9,7 +9,7 @@ import {
   Wind,
 } from "lucide-react";
 import { useState, type CSSProperties } from "react";
-import type { Snapshot, Value } from "../../shared/contracts";
+import type { Device, Snapshot, Value } from "../../shared/contracts";
 import { Choice } from "../components/Choice";
 import { Toggle } from "../components/Toggle";
 import { api } from "../lib/api";
@@ -17,12 +17,14 @@ import { Thermostat } from "./Thermostat";
 
 export function Climate({
   s,
+  sendClimate,
   notify,
   rooms,
   add,
 }: {
   add: () => void;
   s: Snapshot;
+  sendClimate: (device: Device, key: string, value: Value) => void;
   notify: (msg: string) => void;
   rooms: () => void;
 }) {
@@ -75,6 +77,8 @@ export function Climate({
   const purifierOff = d.provider === "SB" && !v.Power;
   async function send(key: string, value: Value) {
     if (disabled) return;
+    if (d.provider === "HB" && d.kind === "climate")
+      return sendClimate(d, key, value);
     wait(true);
     try {
       let r = await api("devices/" + encodeURIComponent(d.id) + "/actions", {

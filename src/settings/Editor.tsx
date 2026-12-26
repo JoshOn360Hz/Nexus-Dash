@@ -1,4 +1,6 @@
+import { UpdateBadge, UpdateSettings } from "./UpdateSettings";
 import {
+  Download,
   Archive,
   Check,
   CloudSun,
@@ -29,6 +31,7 @@ const sections = {
   Rooms: DoorOpen,
   Plugins: Plug,
   Backups: Archive,
+  Updates: Download,
 };
 export function Editor({
   close,
@@ -105,6 +108,7 @@ export function Editor({
             <button key={x} aria-pressed={page === x} onClick={() => open(x)}>
               <Icon />
               {x}
+              {x === "Updates" && <UpdateBadge online={online} />}
             </button>
           );
         })}
@@ -121,6 +125,11 @@ export function Editor({
           <Plugins
             initial={keys.includes(tab as Plugin) ? (tab as Plugin) : undefined}
             health={s.health}
+          />
+        )}
+        {page === "Updates" && (
+          <UpdateSettings
+            dirty={JSON.stringify(c) !== JSON.stringify(initial)}
           />
         )}
         {page === "Backups" && <BackupSettings {...{ c, set, notify, open }} />}

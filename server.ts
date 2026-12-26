@@ -1,3 +1,4 @@
+import { registerUpdates, revision } from "./server/updates.ts";
 import cookie from "@fastify/cookie";
 import rate from "@fastify/rate-limit";
 import files from "@fastify/static";
@@ -40,8 +41,9 @@ const broadcast = () => {
     if (s.readyState === 1) s.send(JSON.stringify(state));
 };
 registerAccess(app, origin, port, password);
+registerUpdates(app);
 app.get("/api/events", { websocket: true }, (s) =>
-  s.send(JSON.stringify(state)),
+  s.send(JSON.stringify({ ...state, revision })),
 );
 app.get("/api/health", async () => state.health);
 app.get("/api/devices", async () => state.devices);

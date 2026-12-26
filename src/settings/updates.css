@@ -1,0 +1,62 @@
+.updatePanel {
+  padding: clamp(1rem, 2vw, 2rem);
+  background: color-mix(in srgb, var(--a) 4%, transparent);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+.updateHeading,
+.updateActions,
+.updateVersions,
+.updateVersions span {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+.updateHeading svg {
+  color: var(--a);
+  width: 1.6rem;
+  height: 1.6rem;
+}
+.updateVersions {
+  gap: 1.5rem;
+}
+.updateVersions code {
+  color: var(--a);
+  font-size: 0.9em;
+}
+.updateNotes {
+  border-block: 1px solid var(--line);
+  padding-block: 0.85rem;
+}
+.updatePanel p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.updateNotes p {
+  white-space: pre-line;
+  margin-top: 0.4rem;
+}
+.updateActions button {
+  min-height: 48px;
+}
+
+header button[aria-label="Settings"],
+.rail button {
+  position: relative;
+}
+.updateBadge {
+  position: absolute;
+  top: 7%;
+  right: 6%;
+  width: 0.56rem;
+  height: 0.56rem;
+  border-radius: 100%;
+  background: var(--a);
+  box-shadow: 0 0 0 2px #151820;
+}
+.rail .updateBadge {
+  right: 0.6rem;
+  top: calc(50% - 0.28rem);
+}

@@ -1,3 +1,4 @@
+import { activate } from "../update-pi.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -14,6 +15,7 @@ import {
   kioskLauncher,
   checkoutPath,
   serviceUnit,
+  updateUnits,
   withKiosk,
 } from "../install-pi.mjs";
 
@@ -54,12 +56,20 @@ test("Kiosk autostart is additive and repeatable", () => {
   const result = withKiosk(text);
   assert.ok(result.startsWith(text + "\n"));
   assert.equal(withKiosk(result), result);
-  const service = serviceUnit("/home/pi/Nexus-Dash", "/usr/bin/node");
+  const service = serviceUnit(
+    "/home/pi/Nexus-Dash",
+    "/usr/bin/node",
+    "/home/pi/.local/share/nexus",
+  );
+  assert.ok(
+    service.includes("WorkingDirectory=/home/pi/.local/share/nexus/current"),
+  );
+  assert.ok(service.includes("NEXUS_ROOT=/home/pi/Nexus-Dash"));
   assert.match(service, /WantedBy=default.target/);
   assert.match(service, /HOST=127\.0\.0\.1/);
   assert.match(service, /Restart=on-failure/);
   assert.throws(() =>
-    serviceUnit("/tmp/a\nExecStart=anything", "/usr/bin/node"),
+    serviceUnit("/tmp/a\nExecStart=anything", "/usr/bin/node", "/home/pi/data"),
   );
 });
 
@@ -73,4 +83,42 @@ test("Chromium receives the dashboard URL and dedicated profile in one invocatio
     command.includes('--user-data-dir="$HOME/.local/share/nexus/chromium"'),
   );
   assert.ok(lines.some((line) => line.includes("/api/ping")));
+});
+
+test("Pi schedules checks without automatic installation", () => {
+  const units = updateUnits(
+    "/home/pi/Nexus-Dash",
+    "/usr/bin/node",
+    "/home/pi/data",
+    "/usr/bin",
+  );
+  assert.match(units["nexus-update.timer"], /OnUnitActiveSec=6h/);
+  assert.match(units["nexus-update.timer"], /Unit=nexus-update@check.service/);
+  assert.match(units["nexus-update@.service"], /flock -n/);
+  assert.throws(() => updateUnits("/tmp/path%u", "node", "data", "npm"));
+});
+test("Only a healthy dashboard stays active after a switch", async () => {
+  for (const outcome of [
+    "ok",
+    "unhealthy",
+    "restart failure",
+    "recovery failure",
+  ]) {
+    const changes = [];
+    const result = activate(
+      "old",
+      "new",
+      (name) => changes.push(name),
+      () => {
+        if (outcome === "restart failure" && changes.length === 1)
+          throw Error();
+      },
+      async (name) =>
+        name === "old" ? outcome !== "recovery failure" : outcome === "ok",
+    );
+    if (outcome === "recovery failure")
+      await assert.rejects(result, /Recovery failed/);
+    else assert.equal(await result, outcome === "ok");
+    assert.deepEqual(changes, outcome === "ok" ? ["new"] : ["new", "old"]);
+  }
 });

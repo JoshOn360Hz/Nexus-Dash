@@ -4,7 +4,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const script = fileURLToPath(import.meta.url);
@@ -86,8 +86,38 @@ function installRuntime() {
   return join(bin, "node");
 }
 
-export function serviceUnit(dir, node) {
-  if ([dir, node].some((path) => /[\r\n%$"\\]/.test(path)))
+export function updateUnits(dir, node, data, npmBin) {
+  for (const path of [dir, node, data, npmBin])
+    if (/[\r\n%$"\\]/.test(path)) throw Error("Unsupported path");
+  return {
+    "nexus-update@.service": `[Unit]
+Description=Nexus update %i
+
+[Service]
+Type=oneshot
+WorkingDirectory=${dir}
+Environment="PATH=${dirname(node)}:${npmBin}:/usr/local/bin:/usr/bin:/bin"
+ExecStart=/usr/bin/flock -n "${data}/update.lock" "${node}" update-pi.mjs %i "${data}"
+TimeoutStartSec=35min
+NoNewPrivileges=yes
+UMask=0077
+`,
+    "nexus-update.timer": `[Unit]
+Description=Check for Nexus updates
+
+[Timer]
+OnStartupSec=60s
+OnUnitActiveSec=6h
+Unit=nexus-update@check.service
+
+[Install]
+WantedBy=timers.target
+`,
+  };
+}
+
+export function serviceUnit(dir, node, data) {
+  if ([dir, node, data].some((path) => /[\r\n%$"\\]/.test(path)))
     throw Error(
       "Choose a simple installation path without systemd escape characters.",
     );
@@ -95,8 +125,9 @@ export function serviceUnit(dir, node) {
 Description=Nexus dashboard
 
 [Service]
-WorkingDirectory=${dir}
-ExecStart="${node}" --env-file-if-exists=.env server.ts
+WorkingDirectory=${data}/current
+Environment="NEXUS_DATA=${data}" "NEXUS_ROOT=${dir}"
+ExecStart="${node}" "--env-file-if-exists=${dir}/.env" server.ts
 Environment=HOST=127.0.0.1 PORT=4280 ORIGIN=${endpoint}
 Restart=on-failure
 RestartSec=5
@@ -166,7 +197,7 @@ async function install() {
   )
     throw Error("Incomplete Nexus checkout at " + dir);
   const node = installRuntime();
-  const unit = serviceUnit(dir, node);
+  const unit = serviceUnit(dir, node, appData);
   const service = join(config, "systemd/user/nexus.service");
   if (
     existsSync(service) &&
@@ -178,11 +209,23 @@ async function install() {
   else run("npm", "install", "--include=dev", "--no-package-lock");
   run("npm", "run", "build");
   run(node, "install-media.mjs");
+  const { switchLink } = await import(
+    pathToFileURL(join(dir, "update-pi.mjs")).href
+  );
+  const npmBin = dirname(
+    execFileSync("sh", ["-c", "command -v npm"], { encoding: "utf8" }).trim(),
+  );
+  const units = updateUnits(dir, node, appData, npmBin);
+  mkdirSync(appData, { recursive: true });
+  switchLink(join(appData, "current"), dir);
+  for (const [name, contents] of Object.entries(units))
+    write(join(dirname(service), name), contents);
   write(service, unit);
   run("sudo", "loginctl", "enable-linger", String(process.getuid()));
   run("systemctl", "--user", "daemon-reload");
   run("systemctl", "--user", "enable", "nexus.service");
   run("systemctl", "--user", "restart", "nexus.service");
+  run("systemctl", "--user", "enable", "--now", "nexus-update.timer");
   for (let attempt = 0; attempt < 45; attempt++) {
     if (
       spawnSync("curl", ["-fsS", "--max-time", "2", endpoint + "/api/ping"], {

@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { type Config, config, type Snapshot } from "../../shared/contracts";
 import { api } from "./api";
 
@@ -9,6 +9,7 @@ export function useConnection(path: string, apply: (data: Config) => void) {
     [s, snapshot] = useState(empty),
     [retry, restart] = useState(0),
     [full, max] = useState(false);
+  const version = useRef<string | undefined>(undefined);
   const applyConfig = useEffectEvent(apply);
   useEffect(() => {
     let disposed = false,
@@ -34,7 +35,13 @@ export function useConnection(path: string, apply: (data: Config) => void) {
             "/api/events",
         );
         ws.onmessage = (e) => {
-          snapshot(JSON.parse(e.data));
+          const next = JSON.parse(e.data);
+          if (next.revision) {
+            if (version.current && version.current !== next.revision)
+              return location.reload();
+            version.current = next.revision;
+          }
+          snapshot(next);
           connect(true);
           count = 0;
         };

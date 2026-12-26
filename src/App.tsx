@@ -1,3 +1,5 @@
+import { UpdateBadge } from "./settings/UpdateSettings";
+import { useClimateCommands } from "./climate/useClimateCommands";
 import { useQuery } from "@tanstack/react-query";
 import { Maximize, Minimize, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -43,16 +45,21 @@ export function App() {
     t = useTime(),
     dialog = useRef<HTMLDialogElement>(null),
     last = useRef(Date.now());
-  const { locked, online, s, reconnect, full, unlock } = useConnection(
-    path,
-    apply,
-  );
+  const {
+    locked,
+    online,
+    s: snapshot,
+    reconnect,
+    full,
+    unlock,
+  } = useConnection(path, apply);
   let current =
     c.faces.find((x) => x.id === (scheduled || c.active)) || c.faces[0];
   let f = afterDark(c.night, t.toTimeString().slice(0, 5))
       ? { ...current, template: "Night" as const, position: "Center" as const }
       : current,
     night = f.template === "Night" && page === "Ambient";
+  const { s, sendClimate } = useClimateCommands(snapshot, notify);
   let weather = useQuery({
     queryKey: ["weather", c.location, c.lat, c.lon, c.fahrenheit],
     queryFn: () => api("weather?display=" + encodeURIComponent(id)),
@@ -192,6 +199,7 @@ export function App() {
           </button>
           <button aria-label="Settings" onClick={() => open("Settings")}>
             <SlidersHorizontal />
+            <UpdateBadge online={online} />
           </button>
         </div>
       </header>
@@ -226,6 +234,7 @@ export function App() {
         ) : page === "Climate" ? (
           online ? (
             <Climate
+              sendClimate={sendClimate}
               s={visible(s, c)}
               notify={notify}
               rooms={() => open("Rooms")}
