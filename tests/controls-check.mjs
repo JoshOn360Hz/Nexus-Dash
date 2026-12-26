@@ -64,18 +64,22 @@ try {
   }
   await click("Lights");
   await click("Manage rooms");
-  await p.locator(".assignment input").first().fill("Office");
+  await p.locator(".moveDevice").first().click();
+  await click("New room");
+  await p.locator(".locationKeyboard input").fill("Office");
+  await click("Done");
   await logLayout("rooms");
-  await click("Office · Shown");
+  await click("Hide Office room");
   await click("Save");
   await p.locator("dialog[open]").waitFor({ state: "hidden" });
   await p.reload();
   await click("Lights");
   await click("Manage rooms");
-  await p.getByText("Office · Hidden").waitFor();
+  await p.getByRole("button", { name: "Show Office room" }).waitFor();
   console.log("Room hiding persisted");
-  await click("Office · Hidden");
-  await p.locator(".assignment input").first().fill("");
+  await click("Show Office room");
+  await p.locator(".moveDevice").first().click();
+  await click("Default room");
   await click("Save");
   await p.waitForTimeout(500);
   await p.routeWebSocket("**/api/events", (ws) => {

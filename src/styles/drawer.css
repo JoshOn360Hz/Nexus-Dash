@@ -105,7 +105,7 @@ dialog .preferences .settingsBody {
     .preferences
     .settingsBody
     > .stack:not(.updatePanel)
-    > :is(h2, p, small, .roomChips, .backupActions, .catalog, div:has(> h2)) {
+    > :is(h2, p, small, .backupActions, .catalog, div:has(> h2)) {
     grid-column: 1/-1;
   }
   .settingsBody .catalog,
@@ -114,25 +114,12 @@ dialog .preferences .settingsBody {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .settingsBody .assignment {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 0.5rem;
-  }
-  .assignment label {
-    grid-column: 1/-1;
-    grid-row: 2;
-    min-width: 0;
-  }
-  .assignment input,
   .settingsBody form input,
   .settingsBody .row label {
     min-width: 0;
     width: 100%;
   }
-  .settingsBody .assignment button {
-    min-width: 0;
-  }
+
   .settingsBody .editor {
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
     gap: 1.25rem;
@@ -379,32 +366,19 @@ dialog .preferences .settingsBody {
 }
 .preferences
   .settingsBody
-  :is(
-    .stateButton,
-    .choice,
-    .setting,
-    .assignment,
-    .catalog button,
-    .backupActions > *
-  ) {
+  :is(.stateButton, .choice, .setting, .catalog button, .backupActions > *) {
   border-radius: 1rem;
   transition:
     background-color 0.2s,
     border-color 0.2s;
 }
-.preferences
-  .settingsBody
-  :is(.assignment, .catalog button, .backupActions > *) {
+.preferences .settingsBody :is(.catalog button, .backupActions > *) {
   border: 1px solid var(--line);
   background: var(--surface);
 }
 .preferences
   .settingsBody
-  :is(
-    .assignment:focus-within,
-    .catalog button:hover,
-    .backupActions > *:hover
-  ) {
+  :is(.catalog button:hover, .backupActions > *:hover) {
   border-color: var(--a);
 }
 .updateEmpty {

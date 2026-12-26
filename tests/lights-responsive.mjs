@@ -43,14 +43,16 @@ try {
     return route.fulfill({ json: config });
   });
 
-  await page.routeWebSocket("**/api/events", (ws) =>
+  let stream;
+  await page.routeWebSocket("**/api/events", (ws) => {
+    stream = ws;
     ws.send(
       JSON.stringify({
         devices: [...devices, ...extra],
         health: {},
       }),
-    ),
-  );
+    );
+  });
   await page.goto("http://127.0.0.1:4317/");
   await page.getByText("Connected", { exact: true }).first().waitFor();
   await page.getByRole("button", { name: "Lights", exact: true }).first().tap();
@@ -204,6 +206,51 @@ try {
     () => !document.querySelector(".lightGroupPower button").disabled,
   );
   assert.deepEqual(actions.map(([id]) => id).sort(), ["4", "5"]);
+  await tap("Room · Office");
+  await tap("All rooms");
+  for (const [width, height, count] of [
+    [1024, 288, 8],
+    [1280, 320, 10],
+    [1527, 340, 12],
+    [2560, 720, 20],
+    [1280, 720, 12],
+    [1527, 340, 36],
+  ]) {
+    await page.setViewportSize({ width, height });
+    stream.send(
+      JSON.stringify({
+        devices: Array.from({ length: count }, (_, i) => ({
+          ...devices[0],
+          id: "light" + i,
+          name: "Ceiling light " + (i + 1),
+        })),
+        health: {},
+      }),
+    );
+    await page
+      .locator(".lamp")
+      .nth(count - 1)
+      .waitFor();
+    const grid = page.locator(".lampGrid");
+    const dims = await grid.evaluate((el) => [
+      el.scrollHeight - el.clientHeight,
+      el.scrollWidth - el.clientWidth,
+    ]);
+    assert(dims[1] <= 1);
+    if (count !== 36) assert(dims[0] <= 1, width + " " + dims);
+    assert(
+      await grid
+        .locator(".swatchButton,.stateButton,.dimmer")
+        .evaluateAll((nodes) =>
+          nodes.every((n) => n.offsetWidth >= 48 && n.offsetHeight >= 48),
+        ),
+    );
+    if (process.env.PREVIEW && count === 12 && width === 1527)
+      await page.screenshot({ path: process.env.PREVIEW + "/Compact.jpg" });
+    await grid.locator(".swatchButton").last().tap();
+    await page.getByRole("button", { name: "Cancel colour" }).tap();
+  }
+  console.log("Compact light layouts passed");
   console.log(
     "Group on, off, hidden devices, room filtering and mixed state passed",
   );

@@ -310,6 +310,20 @@ try {
         .getByText(name, { exact: true })
         .click();
       await metrics(name + "Settings");
+      if (name === "Rooms" && width === 1527) {
+        await btn("Room for Desk").tap();
+        await btn("New room").tap();
+        await page.locator(".locationKeyboard input").fill("Study");
+        await btn("Done").tap();
+        await btn("Hide Study room").tap();
+        assert(await btn("Hidden by room Desk").isDisabled());
+        await btn("Show Study room").tap();
+        await btn("Hide Desk").tap();
+        await btn("Show Desk").tap();
+        await btn("Room for Desk").tap();
+        await btn("Default room").tap();
+        await page.locator(".moveDevice").first().getByText("Office").waitFor();
+      }
       if (name === "Weather") {
         if (width === 1527) {
           assert.equal(

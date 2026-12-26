@@ -165,12 +165,7 @@ dialog[open]:has(> .preferences) {
     container-type: size;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .lighting .lampGrid:has(.lamp:nth-child(7)) {
-    grid-template-columns: repeat(
-      auto-fit,
-      minmax(min(100%, max(17rem, 18%)), 1fr)
-    );
-  }
+
   .lighting .lampGrid:not(:has(.lamp:nth-child(3))) {
     grid-template-columns: repeat(auto-fit, minmax(34%, 1fr));
   }
@@ -559,4 +554,75 @@ dialog[open]:has(> .preferences) {
   .week button:not(:first-of-type) :is(small, strong) {
     text-align: left;
   }
+}
+
+/* Aim for two balanced rows, adding rows when the controls reach touch size. */
+.lighting .lampGrid[data-compact="true"] {
+  --gap: clamp(6px, 1.5vh, 14px);
+  --tile-min: clamp(222px, 12rem, 290px);
+  --ideal: calc((100% + var(--gap)) / var(--columns) - var(--gap) - 0.1px);
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, max(var(--tile-min), var(--ideal))), 1fr)
+  );
+  gap: var(--gap);
+  grid-auto-rows: minmax(max-content, 1fr);
+}
+.lighting .lampGrid[data-compact="true"] .lamp {
+  --control-size: clamp(48px, 9vh, 62px);
+  display: grid;
+  grid-template-areas: "name name name" "bulb level power";
+  grid-template-columns: var(--control-size) minmax(0, 1fr) var(--control-size);
+  grid-template-rows: auto var(--control-size);
+  align-content: center;
+  align-items: center;
+  gap: clamp(3px, calc(3vh - 7px), 12px) 6px;
+  padding: clamp(2px, calc(3vh - 7px), 16px) clamp(7px, 0.55vw, 14px);
+  border-radius: 16px;
+}
+.lampGrid[data-compact="true"] .lampTop {
+  display: contents;
+}
+.lampGrid[data-compact="true"] .lampTop > strong {
+  grid-area: name;
+  justify-self: stretch;
+  line-height: 1.15;
+  font-size: clamp(16px, 3vh, 21px);
+}
+.lampGrid[data-compact="true"] :is(.bulb, .swatchButton) {
+  grid-area: bulb;
+  width: var(--control-size);
+  height: var(--control-size);
+}
+.lampGrid[data-compact="true"] .lampBottom {
+  grid-area: level;
+  min-width: 0;
+}
+.lampGrid[data-compact="true"] .lampTop :is(.stateButton, small) {
+  grid-area: power;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  justify-self: stretch;
+}
+.lampGrid[data-compact="true"] .lampTop small {
+  font-size: 13px;
+}
+.lampGrid[data-compact="true"] .lampTop .stateButton,
+.lampGrid[data-compact="true"] .lamp .dimmer {
+  width: 100%;
+  height: var(--control-size);
+  min-height: var(--control-size);
+}
+.lampGrid[data-compact="true"] .stateButton strong {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.lampGrid[data-compact="true"] .lamp .dimmer {
+  font-size: clamp(14px, 2.6vh, 18px);
+  gap: 2px;
+  padding-inline: 7px;
 }

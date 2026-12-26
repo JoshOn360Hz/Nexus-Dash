@@ -10,7 +10,8 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-export type LocationField = "City" | "Place" | "Latitude" | "Longitude";
+export type LocationField =
+  "Room name" | "City" | "Place" | "Latitude" | "Longitude";
 export function LocationKeyboard({
   field,
   initial,
@@ -25,6 +26,7 @@ export function LocationKeyboard({
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const strip = useRef<HTMLDivElement>(null);
+  const maxLength = field === "Room name" ? 50 : 80;
   const limit = field === "Latitude" ? 90 : field === "Longitude" ? 180 : 0;
   const [value, change] = useState(initial);
   const [numbers, toggle] = useState(!!limit);
@@ -37,7 +39,9 @@ export function LocationKeyboard({
   const valid = limit
     ? /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(value) &&
       Math.abs(Number(value)) <= limit
-    : field !== "City" || value.trim().length >= 2;
+    : field === "Room name"
+      ? !!value.trim()
+      : field !== "City" || value.trim().length >= 2;
   useEffect(() => {
     const modal = dialog.current!;
     modal.showModal();
@@ -66,7 +70,7 @@ export function LocationKeyboard({
     const to = el.selectionEnd ?? from;
     if (!text && from === to) from = Math.max(0, from - 1);
     const next = value.slice(0, from) + text + value.slice(to);
-    if (next.length > 80) return;
+    if (next.length > maxLength) return;
     change(next);
     capitalize(!next || /[ -]$/.test(next.slice(0, from + text.length)));
     el.focus({ preventScroll: true });
@@ -108,7 +112,7 @@ export function LocationKeyboard({
             ref={input}
             inputMode="none"
             aria-label={field}
-            maxLength={80}
+            maxLength={maxLength}
             autoComplete="off"
             spellCheck={false}
             value={value}

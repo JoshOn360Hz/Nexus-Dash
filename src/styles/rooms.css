@@ -1,0 +1,130 @@
+.roomDesk {
+  height: 100%;
+  display: grid;
+  grid-template-columns: clamp(210px, 18vw, 420px) minmax(0, 1fr);
+  gap: 1.3vw;
+}
+.roomFilters,
+.roomDevices {
+  overflow: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+  display: grid;
+  align-content: start;
+  gap: clamp(7px, 1.5vh, 18px);
+  min-height: 0;
+}
+.roomFilters {
+  border-right: 1px solid var(--line);
+  padding-right: 1.2vw;
+  grid-template-columns: minmax(0, 1fr);
+}
+.roomFilters button,
+.deviceTile button {
+  background: none;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0.55em;
+  gap: 0.6em;
+  justify-content: flex-start;
+}
+.roomDesk :is(strong, small) {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+.roomDesk strong {
+  font-weight: 550;
+  min-width: 0;
+}
+.roomFilters small {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.roomFilters button[aria-pressed="true"]:not(.visibility) {
+  color: var(--a);
+  background: color-mix(in srgb, var(--a) 12%, transparent);
+}
+.roomFilter,
+.deviceTile {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+}
+.roomDesk .visibility {
+  justify-content: center;
+  width: clamp(48px, 3.2rem, 74px);
+  aspect-ratio: 1;
+  color: var(--muted);
+  padding: 0;
+  border-radius: 50%;
+  background: var(--soft);
+}
+.roomDesk .visibility[aria-pressed="true"] {
+  color: var(--a);
+}
+.roomDevices {
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, max(234px, 22%)), 1fr)
+  );
+  grid-auto-rows: minmax(max-content, 1fr);
+  align-content: stretch;
+}
+.deviceTile {
+  padding: 4px 0.65em 4px 0.2em;
+  border-radius: 1.15em;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.deviceTile[data-hidden="true"] {
+  background: #ffffff04;
+  color: var(--muted);
+}
+.deviceTile .moveDevice {
+  height: 100%;
+  border-radius: 1em;
+}
+.roomDesk .moveDevice strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+.moveDevice span {
+  min-width: 0;
+  flex: 1;
+}
+.moveDevice svg:first-child {
+  color: var(--a);
+  width: 1.65em;
+  height: 1.65em;
+  flex: none;
+}
+.moveDevice svg:last-child {
+  width: 1em;
+  color: var(--muted);
+}
+.moveDevice small {
+  margin-top: 0.25em;
+}
+.movePicker .choices button {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .roomDesk {
+    grid-template-columns: 100%;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+  .roomFilters {
+    display: flex;
+    border: 0;
+    padding: 0;
+  }
+  .roomFilters > * {
+    flex: none;
+  }
+}

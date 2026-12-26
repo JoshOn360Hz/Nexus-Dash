@@ -5,7 +5,7 @@ import {
   HousePlug,
   Lightbulb,
 } from "lucide-react";
-import { useState } from "react";
+import { type CSSProperties, useState } from "react";
 import type { Snapshot } from "../../shared/contracts";
 import { plugins, type Plugin } from "../../shared/plugins";
 import { Choice } from "../components/Choice";
@@ -100,7 +100,11 @@ export function Lights({
         )}
       </div>
       {shown.length ? (
-        <div className="lampGrid">
+        <div
+          className="lampGrid"
+          data-compact={shown.length > 6}
+          style={{ "--columns": Math.ceil(shown.length / 2) } as CSSProperties}
+        >
           {shown.map((d) => (
             <Light
               colours={colours}

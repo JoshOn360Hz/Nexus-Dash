@@ -1,21 +1,66 @@
-import { DoorOpen, Eye, EyeOff } from "lucide-react";
-import type { Config, Snapshot } from "../../shared/contracts";
+import { useRef, useState } from "react";
+import {
+  DoorOpen,
+  Eye,
+  EyeOff,
+  Lightbulb,
+  Fan,
+  Snowflake,
+  Power,
+  LayoutGrid,
+  ChevronRight,
+  Check,
+  Plus,
+  X,
+  Undo2,
+} from "lucide-react";
+import type { Snapshot } from "../../shared/contracts";
+import { LocationKeyboard } from "./LocationKeyboard";
+import type { SettingsProps } from "./settingsTypes";
 
-export function Rooms({
-  s,
-  c,
-  set,
+function Visibility({
+  name,
+  hidden,
+  change,
+  disabled = false,
 }: {
-  s: Snapshot;
-  c: Config;
-  set: (c: Config) => void;
+  name: string;
+  hidden: boolean;
+  change: () => void;
+  disabled?: boolean;
 }) {
+  const label = disabled ? "Hidden by room" : hidden ? "Show" : "Hide";
+  return (
+    <button
+      className="visibility"
+      aria-label={label + " " + name}
+      title={label + " " + name}
+      disabled={disabled}
+      aria-pressed={!hidden}
+      onClick={change}
+    >
+      {hidden ? <EyeOff /> : <Eye />}
+    </button>
+  );
+}
+
+export function Rooms({ s, c, set }: { s: Snapshot } & SettingsProps) {
+  const [filter, choose] = useState<string | null>(null);
+  const [editing, edit] = useState<string>();
+  const [creating, create] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const devices = s.devices.map((d) => ({
+    ...d,
+    assigned: c.rooms[d.id]?.trim() || d.room,
+  }));
   const rooms = [
-    ...new Set([
-      ...s.devices.map((d) => c.rooms[d.id]?.trim() || d.room),
-      ...c.hiddenRooms,
-    ]),
+    ...new Set([...devices.map((d) => d.assigned), ...c.hiddenRooms]),
   ];
+  const current = filter !== null && rooms.includes(filter) ? filter : null;
+  const shown = devices.filter(
+    (d) => current === null || d.assigned === current,
+  );
+  const device = devices.find((d) => d.id === editing);
   function flip(key: "hiddenRooms" | "hiddenDevices", item: string) {
     set({
       ...c,
@@ -24,56 +69,149 @@ export function Rooms({
         : [...c[key], item],
     });
   }
+  function move(room: string) {
+    if (!device) return;
+    const assignments = { ...c.rooms };
+    if (room === device.room) delete assignments[device.id];
+    else assignments[device.id] = room;
+    set({ ...c, rooms: assignments });
+    dialog.current?.close();
+    create(false);
+    edit(undefined);
+  }
   return (
-    <div className="stack roomManager">
-      <h2>Rooms & devices</h2>
-      <p>
-        Give devices the same room name to group them. Hidden rooms and devices
-        stay connected but disappear from this display.
-      </p>
-      <div className="roomChips">
-        {rooms.map((r) => {
-          const hidden = c.hiddenRooms.includes(r);
-          return (
+    <div className="roomDesk">
+      <div className="roomFilters">
+        <button aria-pressed={current === null} onClick={() => choose(null)}>
+          <LayoutGrid />
+          <strong>All devices</strong>
+          <small>{devices.length}</small>
+        </button>
+        {rooms.map((room) => (
+          <div className="roomFilter" key={room}>
             <button
-              key={r}
-              aria-pressed={!hidden}
-              onClick={() => flip("hiddenRooms", r)}
+              aria-pressed={current === room}
+              onClick={() => choose(room)}
             >
-              {hidden ? <EyeOff /> : <Eye />}
-              {r} · {hidden ? "Hidden" : "Shown"}
+              <DoorOpen />
+              <strong>{room || "Unassigned"}</strong>
+              <small>{devices.filter((d) => d.assigned === room).length}</small>
             </button>
+            <Visibility
+              name={room + " room"}
+              hidden={c.hiddenRooms.includes(room)}
+              change={() => flip("hiddenRooms", room)}
+            />
+          </div>
+        ))}
+      </div>
+      <div className="roomDevices">
+        {!shown.length && (
+          <p>
+            {current === null
+              ? "No devices connected."
+              : "No devices in this room."}
+          </p>
+        )}
+        {shown.map((d) => {
+          const Icon =
+            d.kind === "light"
+              ? Lightbulb
+              : d.kind === "fan"
+                ? Fan
+                : d.kind === "climate"
+                  ? Snowflake
+                  : Power;
+          const muted = c.hiddenRooms.includes(d.assigned);
+          const hidden = muted || c.hiddenDevices.includes(d.id);
+          return (
+            <div className="deviceTile" key={d.id} data-hidden={hidden}>
+              <button
+                className="moveDevice"
+                aria-label={"Room for " + d.name}
+                onClick={() => {
+                  edit(d.id);
+                  dialog.current?.showModal();
+                }}
+              >
+                <Icon />
+                <span>
+                  <strong>{d.name}</strong>
+                  <small>
+                    {d.assigned || "Unassigned"}
+                    {hidden ? (muted ? " · Room hidden" : " · Hidden") : ""}
+                  </small>
+                </span>
+                <ChevronRight />
+              </button>
+              <Visibility
+                name={d.name}
+                hidden={hidden}
+                disabled={muted}
+                change={() => flip("hiddenDevices", d.id)}
+              />
+            </div>
           );
         })}
       </div>
-      {!s.devices.length && <p>No devices connected.</p>}
-      {s.devices.map((d) => {
-        let hidden = c.hiddenDevices.includes(d.id);
-        return (
-          <div className="assignment" key={d.id}>
-            <strong>{d.name}</strong>
-            <label>
-              <DoorOpen />
-              <input
-                aria-label={"Room for " + d.name}
-                placeholder={d.room}
-                value={c.rooms[d.id] || ""}
-                maxLength={50}
-                onChange={(e) =>
-                  set({ ...c, rooms: { ...c.rooms, [d.id]: e.target.value } })
-                }
-              />
-            </label>
+      <dialog
+        className="picker movePicker"
+        ref={dialog}
+        aria-label="Move device"
+        onCancel={(e) => e.stopPropagation()}
+      >
+        <div>
+          <div className="row">
+            <h2>Move {device?.name}</h2>
             <button
-              aria-label={(hidden ? "Show " : "Hide ") + d.name}
-              onClick={() => flip("hiddenDevices", d.id)}
+              className="ml-auto"
+              aria-label="Cancel move"
+              onClick={() => dialog.current?.close()}
             >
-              {hidden ? <EyeOff /> : <Eye />}
-              {hidden ? "Hidden" : "Shown"}
+              <X />
             </button>
           </div>
-        );
-      })}
+          <div className="choices">
+            {rooms.map((room) => (
+              <button
+                key={room}
+                aria-pressed={room === device?.assigned}
+                onClick={() => move(room)}
+              >
+                <DoorOpen />
+                {room || "Unassigned"}
+                {room === device?.assigned && <Check />}
+              </button>
+            ))}
+            {device && c.rooms[device.id] && (
+              <button onClick={() => move(device.room)}>
+                <Undo2 />
+                Default room
+              </button>
+            )}
+            <button
+              onClick={() => {
+                dialog.current?.close();
+                create(true);
+              }}
+            >
+              <Plus />
+              New room
+            </button>
+          </div>
+        </div>
+      </dialog>
+      {creating && (
+        <LocationKeyboard
+          field="Room name"
+          initial=""
+          commit={move}
+          cancel={() => {
+            create(false);
+            dialog.current?.showModal();
+          }}
+        />
+      )}
     </div>
   );
 }
