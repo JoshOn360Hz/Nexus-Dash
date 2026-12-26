@@ -64,7 +64,7 @@ export function Forecast({
   const days = b.time.map((iso: string, i: number) =>
     !i
       ? "Today"
-      : new Date(iso + "T12:00").toLocaleDateString("en", { weekday: "short" }),
+      : new Date(iso + "T12:00").toLocaleDateString("en", { weekday: "long" }),
   );
   const points = values.map((v, i) => [
     100 * i + 50,
@@ -205,8 +205,7 @@ export function Forecast({
           </a>
         </div>
       </section>
-      <section className="week">
-        <h2>7-day forecast</h2>
+      <section className="week" aria-label="7-day forecast">
         {days.map((name: string, i: number) => {
           let [I, desc] = conditions(b.weather_code[i]),
             l = b.temperature_2m_min[i],

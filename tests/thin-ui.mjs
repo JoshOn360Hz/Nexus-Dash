@@ -120,11 +120,13 @@ try {
   }));
   await page.route("**/api/**", (route) =>
     route.fulfill({
-      json: route.request().url().includes("plugins")
-        ? { HA: {}, HB: {}, SB: {}, Protect: {}, Gateway: {} }
-        : route.request().url().includes("/weather")
-          ? weather
-          : config,
+      json: route.request().url().includes("/places?q=Ab")
+        ? [{ location: "Abingdon", lat: 51.67, lon: -1.28 }]
+        : route.request().url().includes("plugins")
+          ? { HA: {}, HB: {}, SB: {}, Protect: {}, Gateway: {} }
+          : route.request().url().includes("/weather")
+            ? weather
+            : config,
     }),
   );
   await page.routeWebSocket("**/api/events", (ws) =>
@@ -148,7 +150,7 @@ try {
     const out = await page.evaluate(() =>
       [
         ...document.querySelectorAll(
-          ".pagePane:not([inert]) :is(.content,.face,.lampGrid,.climateDesk,.climateModes,.equipment,.weatherDesk,section,.watchDesk,.cameraRail,.cameraCard,.unitPower),dialog[open],.settingsBody,.choices,.editor,.colourMenu,.lightTools",
+          ".pagePane:not([inert]) :is(.content,.face,.lampGrid,.climateDesk,.climateModes,.equipment,.weatherDesk,section,.watchDesk,.cameraRail,.cameraCard,.unitPower),dialog[open],.settingsBody,.choices,.slotCards,.slotCards>.choice,.editor,.colourMenu,.lightTools",
         ),
       ]
         .filter((e) => e.clientHeight && e.clientWidth)
@@ -234,6 +236,35 @@ try {
     await metrics("Menu");
     if (width === 1527) {
       const cards = page.locator(".sectionCards");
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await page.waitForTimeout(400);
+      const position = () => cards.evaluate((el) => el.scrollLeft);
+      const indicator = page.locator(".sectionTrack span");
+      await indicator.waitFor();
+      const origin = (await indicator.boundingBox()).x;
+      await page.mouse.move(700, 125);
+      await page.mouse.wheel(0, 100);
+      await page.waitForTimeout(100);
+      const during = await position();
+      await page.waitForTimeout(470);
+      assert(
+        during > 0 && during < (await position()),
+        "wheel should animate " + during + " -> " + (await position()),
+      );
+      assert((await indicator.boundingBox()).x > origin);
+      await cards.evaluate((el) => (el.scrollLeft = 0));
+      const touch = await page.context().newCDPSession(page);
+      for (const x of [1050, 970, 880, 780, 670, 590, 0]) {
+        await touch.send("Input.dispatchTouchEvent", {
+          type: x === 1050 ? "touchStart" : x ? "touchMove" : "touchEnd",
+          touchPoints: x ? [{ x, y: 122 }] : [],
+        });
+        await page.waitForTimeout(25);
+      }
+      await page.waitForTimeout(650);
+      assert((await position()) > 150, "touch swipe should move tiles");
+      await cards.evaluate((el) => (el.scrollLeft = 0));
+      await page.emulateMedia({ reducedMotion: "reduce" });
       await page.mouse.move(1150, 125);
       await page.mouse.down();
       await page.mouse.move(500, 125, { steps: 12 });
@@ -243,6 +274,20 @@ try {
     }
     await btn("Faces").click();
     await metrics("Faces");
+    await btn("Widgets").click();
+    await metrics("Slots");
+    for (const [face, count] of [
+      ["Modular", 4],
+      ["Analog", 2],
+      ["Minimal", 0],
+      ["Studio", 3],
+    ]) {
+      await btn(face).click();
+      assert.equal(await page.locator(".slotCards>.choice").count(), count);
+      await metrics(face + "Slots");
+    }
+    await btn("Manage").click();
+    await metrics("Manage");
     await btn("Widgets").click();
     await page.locator(".settingsBody .choice").first().click();
     await metrics("Widgets");
@@ -273,6 +318,43 @@ try {
               .evaluate((el) => getComputedStyle(el).animationName),
             "sectionIn",
           );
+        }
+        if (width === 1024 || width === 1527) {
+          const keyboard = page.locator(".locationKeyboard");
+          const key = (name) =>
+            keyboard.getByRole("button", { name, exact: true }).tap();
+          await page.getByLabel("City", { exact: true }).tap();
+          await metrics("Alphabet");
+          await key("Next keys");
+          await page.waitForTimeout(420);
+          assert(
+            (await keyboard
+              .locator(".keyStrip")
+              .evaluate((el) => el.scrollLeft)) > 0,
+          );
+          await key("Previous keys");
+          await page.waitForTimeout(420);
+          await key("A");
+          await key("b");
+          await key("123");
+          await key("1");
+          await key("Backspace");
+          assert.equal(await keyboard.locator("input").inputValue(), "Ab");
+          await key("Search");
+          await btn("Abingdon").tap();
+          const lon = page.getByLabel("Longitude", { exact: true });
+          await lon.tap();
+          await metrics("Numbers");
+          await key("Clear");
+          for (const k of "-2.5") await key(k);
+          await key("Done");
+          assert.equal(await lon.inputValue(), "-2.5");
+          await lon.tap();
+          await page.keyboard.type("181");
+          assert(await btn("Done").isDisabled());
+          await page.keyboard.press("Escape");
+          await keyboard.waitFor({ state: "hidden" });
+          assert.equal(await lon.inputValue(), "-2.5");
         }
         await btn("Fahrenheit").click();
         if (width === 1527) {

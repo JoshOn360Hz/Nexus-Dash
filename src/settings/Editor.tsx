@@ -1,3 +1,4 @@
+import { useSectionRail } from "./useSectionRail";
 import { DoorbellSettings } from "./DoorbellSettings";
 import { UpdateBadge, UpdateSettings } from "./UpdateSettings";
 import {
@@ -14,7 +15,7 @@ import {
   Plug,
   Timer,
 } from "lucide-react";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { type Config, config, type Snapshot } from "../../shared/contracts";
 import { keys, type Plugin } from "../../shared/plugins";
 import type { WeatherState } from "../../shared/weather";
@@ -93,37 +94,29 @@ function SettingsMenu({
     Backups: "Import & export",
     Updates: "System software",
   };
-  const rail = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const el = rail.current!;
-    function wheel(e: WheelEvent) {
-      if (
-        e.ctrlKey ||
-        e.deltaX ||
-        !e.deltaY ||
-        el.scrollWidth <= el.clientWidth
-      )
-        return;
-      e.preventDefault();
-      el.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 32 : 1);
-    }
-    el.addEventListener("wheel", wheel, { passive: false });
-    return () => el.removeEventListener("wheel", wheel);
-  }, []);
+  const { rail, indicator } = useSectionRail(hidden);
   return (
-    <div ref={rail} hidden={hidden} className="sectionCards">
-      {Object.entries(sections).map(([name, Icon]) => (
-        <button aria-label={name} key={name} onClick={() => open(name)}>
-          <span>
-            <Icon />
-          </span>
-          <strong>{name}</strong>
-          <small>{labels[name as keyof typeof sections]}</small>
-          <ChevronRight className="cardArrow" />
-          {name === "Updates" && <UpdateBadge online={online} />}
-        </button>
-      ))}
-    </div>
+    <>
+      {" "}
+      <div ref={rail} hidden={hidden} className="sectionCards">
+        {Object.entries(sections).map(([name, Icon]) => (
+          <button aria-label={name} key={name} onClick={() => open(name)}>
+            <span>
+              <Icon />
+            </span>
+            <strong>{name}</strong>
+            <small>{labels[name as keyof typeof sections]}</small>
+            <ChevronRight className="cardArrow" />
+            {name === "Updates" && <UpdateBadge online={online} />}
+          </button>
+        ))}
+      </div>
+      {!hidden && (
+        <div className="sectionTrack" aria-hidden="true" ref={indicator}>
+          <span />
+        </div>
+      )}
+    </>
   );
 }
 export function Editor({

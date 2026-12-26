@@ -20,7 +20,7 @@ import {
   Wind,
   X,
 } from "lucide-react";
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 
 const glyphs: Record<string, typeof Sun> = {
   Weather: CloudSun,
@@ -47,6 +47,7 @@ function Glyph({ name }: { name: string }) {
   return Icon ? <Icon /> : null;
 }
 type Options<T extends string> = {
+  children?: ReactNode;
   title: string;
   value: T;
   options: readonly T[];
@@ -58,6 +59,7 @@ export function Choice<T extends string>({
   value,
   options,
   change,
+  children,
   label = (x) => x,
 }: Options<T>) {
   let ref = useRef<HTMLDialogElement>(null);
@@ -73,9 +75,13 @@ export function Choice<T extends string>({
             ?.focus();
         }}
       >
-        <Glyph name={value} />
-        {label(value) || "Choose"}
-        <ChevronDown />
+        {children ?? (
+          <>
+            <Glyph name={value} />
+            {label(value) || "Choose"}
+            <ChevronDown />
+          </>
+        )}
       </button>
       <dialog
         ref={ref}

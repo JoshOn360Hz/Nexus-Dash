@@ -22,13 +22,8 @@ export type WidgetProps = {
   go: (p: string) => void;
   online: boolean;
 };
-export function Widget({
-  name,
-  s,
-  w,
-  go,
-  online,
-}: Omit<WidgetProps, "f"> & { name: string }) {
+type WidgetData = Omit<WidgetProps, "f" | "go"> & { name: string };
+export function widgetDetails({ name, s, w, online }: WidgetData) {
   let ds = s.devices.filter((x) => x.available && online),
     light = ds.filter((d) => d.kind === "light"),
     get = (key: string, kind?: string) =>
@@ -76,6 +71,32 @@ export function Widget({
   let [I, page, label, v] = map[name];
   let missing = v == null || v === "—",
     setup = page === "Weather" && w?.setup;
+  const caption =
+    missing || name === "Security"
+      ? setup
+        ? "Choose location"
+        : name === "Security"
+          ? s.cameras?.length
+            ? s.cameras.length + " cameras"
+            : s.health.Gateway === "Configured"
+              ? "4 cameras"
+              : "Not connected"
+          : "Unavailable"
+      : label;
+  return {
+    Icon: I,
+    page,
+    setup,
+    caption,
+    value: missing || name === "Security" ? name : String(v),
+    daily,
+  };
+}
+export function Widget({ go, ...props }: WidgetData & Pick<WidgetProps, "go">) {
+  const info = widgetDetails(props);
+  if (!info) return null;
+  const { name, w } = props;
+  const { Icon: I, page, setup, caption, value, daily } = info;
   return (
     <button
       className={"widget " + (name === "Weather" ? "weather" : "")}
@@ -85,20 +106,8 @@ export function Widget({
         <I />
       </span>
       <div>
-        <small>
-          {missing || name === "Security"
-            ? setup
-              ? "Choose location"
-              : name === "Security"
-                ? s.cameras?.length
-                  ? s.cameras.length + " cameras"
-                  : s.health.Gateway === "Configured"
-                    ? "4 cameras"
-                    : "Not connected"
-                : "Unavailable"
-            : label}
-        </small>
-        <strong>{missing || name === "Security" ? name : String(v)}</strong>
+        <small>{caption}</small>
+        <strong>{value}</strong>
       </div>
       {name === "Weather" && daily && w?.data ? (
         <small>

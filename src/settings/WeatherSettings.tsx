@@ -1,3 +1,4 @@
+import { LocationKeyboard, type LocationField } from "./LocationKeyboard";
 import {
   MapPin,
   Search,
@@ -16,14 +17,14 @@ export function WeatherSettings({
   notify,
 }: SettingsProps & { notify: Notify }) {
   type Place = Pick<Config, "lat" | "lon" | "location">;
-  const [selection, select] = useState(0);
+  const [field, open] = useState<LocationField>();
   const [places, found] = useState<Place[]>([]),
     [query, search] = useState(""),
     [loading, load] = useState(false);
-  async function find() {
+  async function find(term = query) {
     load(true);
     try {
-      let results = await api("places?q=" + encodeURIComponent(query));
+      let results = await api("places?q=" + encodeURIComponent(term));
       found(results);
       if (!results.length) notify("No places found");
     } catch {
@@ -50,6 +51,9 @@ export function WeatherSettings({
             <input
               className="grow"
               aria-label="City"
+              inputMode="none"
+              maxLength={80}
+              onClick={() => open("City")}
               placeholder="Search city or town"
               value={query}
               onChange={(e) => search(e.target.value)}
@@ -69,7 +73,7 @@ export function WeatherSettings({
                 key={i}
                 onClick={() => {
                   set({ ...c, ...x });
-                  select(selection + 1);
+
                   found([]);
                   search("");
                 }}
@@ -85,6 +89,9 @@ export function WeatherSettings({
             Place
             <input
               placeholder="Location name"
+              inputMode="none"
+              maxLength={80}
+              onClick={() => open("Place")}
               value={c.location}
               onChange={(e) => set({ ...c, location: e.target.value })}
             />
@@ -100,11 +107,14 @@ export function WeatherSettings({
           <label key={k}>
             {k === "lat" ? "Latitude" : "Longitude"}
             <input
-              key={String(c.location) + k + selection}
-              type="number"
-              step="any"
-              defaultValue={c[k]}
-              onChange={(e) => set({ ...c, [k]: Number(e.target.value) })}
+              readOnly
+              inputMode="none"
+              value={c[k]}
+              onClick={() => open(k === "lat" ? "Latitude" : "Longitude")}
+              onKeyDown={(e) => {
+                if (e.key === "Enter")
+                  open(k === "lat" ? "Latitude" : "Longitude");
+              }}
             />
           </label>
         ))}
@@ -133,6 +143,31 @@ export function WeatherSettings({
           ))}
         </div>
       </section>
+      {field && (
+        <LocationKeyboard
+          field={field}
+          initial={
+            field === "City"
+              ? query
+              : field === "Place"
+                ? c.location
+                : String(field === "Latitude" ? c.lat : c.lon)
+          }
+          cancel={() => open(undefined)}
+          commit={(value) => {
+            open(undefined);
+            if (field === "City") {
+              search(value);
+              void find(value);
+            } else if (field === "Place") set({ ...c, location: value });
+            else
+              set({
+                ...c,
+                [field === "Latitude" ? "lat" : "lon"]: Number(value),
+              });
+          }}
+        />
+      )}
       <small>Location search and forecast by Open-Meteo</small>
     </div>
   );

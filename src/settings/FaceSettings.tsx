@@ -1,3 +1,5 @@
+import { widgetDetails } from "../ambient/Widget";
+import { Pencil, LayoutGrid } from "lucide-react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -64,6 +66,7 @@ export function FaceSettings({
     });
   }
   const count = widgetCount(f.template);
+  const snapshot = visible(s, c);
   return (
     <div className="editor">
       <div className="stack">
@@ -77,7 +80,7 @@ export function FaceSettings({
           }
           inert
         >
-          <FaceView {...{ s: visible(s, c), w, online, f }} go={() => {}} />
+          <FaceView {...{ s: snapshot, w, online, f }} go={() => {}} />
         </div>
         <div className="faceList">
           {c.faces.map((x) => (
@@ -93,7 +96,7 @@ export function FaceSettings({
         </div>
         <small>Save to use this face as your default.</small>
       </div>
-      <div className="stack">
+      <div className="stack" data-panel={style}>
         <div className="segments">
           {["Style", "Widgets", "Manage"].map((x) => (
             <button key={x} aria-pressed={style === x} onClick={() => mode(x)}>
@@ -219,29 +222,46 @@ export function FaceSettings({
             </div>
           </>
         ) : style === "Widgets" ? (
-          <>
+          <div className="slotCards" key={f.id}>
             {!count && (
-              <p>
-                This face keeps the clock on its own. Choose Studio, Modular or
-                Analog for widgets.
-              </p>
+              <div className="noSlots">
+                <LayoutGrid />
+                <strong>{f.template} has no widgets</strong>
+                <p>Choose Studio, Modular or Analog to add widgets.</p>
+              </div>
             )}
-            {f.slots.slice(0, count).map((x, j) => (
-              <div className="setting" key={j}>
-                Slot {j + 1}
+            {f.slots.slice(0, count).map((name, index) => {
+              const info = widgetDetails({ name, s: snapshot, w, online });
+              const Icon = info?.Icon ?? Plus;
+              return (
                 <Choice
-                  title={"Slot " + (j + 1)}
-                  value={x}
+                  key={index}
+                  title={"Slot " + (index + 1)}
+                  value={name}
                   options={widgets}
-                  change={(v) => {
-                    let slots = [...f.slots];
-                    slots[j] = v;
+                  change={(value) => {
+                    const slots = [...f.slots];
+                    slots[index] = value;
                     update({ slots });
                   }}
-                />
-              </div>
-            ))}
-          </>
+                >
+                  <span className="slotCaption">
+                    Slot {index + 1}
+                    <Pencil />
+                  </span>
+                  <Icon className="slotIcon" />
+                  <strong>{info ? name : "Add widget"}</strong>
+                  <small>
+                    {info
+                      ? info.value === name
+                        ? info.caption
+                        : info.value
+                      : "Empty"}
+                  </small>
+                </Choice>
+              );
+            })}
+          </div>
         ) : (
           <>
             <div className="setting">

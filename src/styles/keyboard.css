@@ -1,0 +1,88 @@
+dialog.locationKeyboard {
+  width: min(96vw, 2100px);
+  max-width: 96vw;
+  max-height: 98dvh;
+  padding: clamp(10px, 3vh, 32px);
+  border-radius: 1.4rem;
+  background: var(--bg);
+  --key: clamp(48px, 17vh, 94px);
+  --gap: clamp(6px, 1.2vh, 15px);
+}
+.locationKeyboard form {
+  display: grid;
+  gap: clamp(10px, 3vh, 32px);
+}
+.locationKeyboard form > div,
+.keyStrip {
+  display: flex;
+  gap: var(--gap);
+  align-items: center;
+  min-width: 0;
+}
+.locationKeyboard button {
+  flex: none;
+  height: var(--key);
+  min-width: var(--key);
+  padding: 0 0.8em;
+  border-radius: 1em;
+}
+.locationKeyboard .keyEntry input {
+  flex: 1;
+  min-width: 0;
+  height: var(--key);
+  font-size: 1.3em;
+  caret-color: var(--a);
+  border-color: var(--a);
+}
+.keyStrip {
+  flex: 1;
+  overflow-x: auto;
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--a) transparent;
+  padding-bottom: 6px;
+}
+.keyStrip button {
+  width: var(--key);
+  flex: 1 0 var(--key);
+  padding: 0;
+  font-size: 1.38em;
+  background: #ffffff10;
+  border: 1px solid var(--line);
+  border-radius: 0.65em;
+}
+.locationKeyboard button:active,
+.locationKeyboard button[aria-pressed="true"] {
+  background: var(--a);
+  color: #151820;
+}
+.keyActions small,
+.keyActions .spaceKey {
+  flex: 1;
+}
+.keyActions .primary {
+  flex: 0 0 max(125px, 22%);
+}
+@media (max-width: 620px) {
+  .keyActions {
+    flex-wrap: wrap;
+  }
+  .locationKeyboard button {
+    padding: 0 0.5em;
+  }
+  .keyActions .primary {
+    flex: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .locationKeyboard[open] {
+    animation: keysUp 0.22s ease-out;
+  }
+  @keyframes keysUp {
+    from {
+      transform: translateY(30px);
+      opacity: 0;
+    }
+  }
+}

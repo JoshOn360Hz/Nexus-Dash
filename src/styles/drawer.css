@@ -13,7 +13,8 @@ dialog .preferences {
   padding: 0 2.5vw;
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
+  scroll-snap-type: x mandatory;
+  touch-action: pan-x;
   scroll-padding: 2.5vw;
   scrollbar-width: none;
 }
@@ -441,5 +442,52 @@ dialog .preferences .settingsBody {
   }
   .preferences .sectionCards button > span:first-child {
     width: 2.7em;
+  }
+}
+
+.sectionCards[data-manual]:not([hidden]) {
+  scroll-snap-type: none;
+}
+.sectionTrack {
+  grid-area: 1/2;
+  align-self: end;
+  justify-self: center;
+  height: 5px;
+  width: min(56%, 760px);
+  margin-bottom: 1vh;
+  background: #ffffff1a;
+  border-radius: 10px;
+  pointer-events: none;
+  overflow: hidden;
+}
+.sectionTrack span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--a);
+}
+@media (max-width: 760px) {
+  .sectionTrack {
+    grid-area: 2/1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view(inline)) {
+    .preferences .sectionCards button {
+      animation: tileSlide linear both;
+      animation-timeline: view(inline);
+    }
+    @keyframes tileSlide {
+      0%,
+      100% {
+        scale: 0.92;
+        opacity: 0.55;
+      }
+      18%,
+      82% {
+        scale: 1;
+        opacity: 1;
+      }
+    }
   }
 }

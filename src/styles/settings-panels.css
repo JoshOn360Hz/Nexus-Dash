@@ -223,11 +223,11 @@ main .settingsPull {
   background: #11151e;
   border-radius: 14px;
 }
-.weatherPreferences form {
+.citySearch form {
   display: flex;
   gap: 0.55rem;
 }
-.weatherPreferences form button {
+.citySearch form button {
   width: clamp(48px, 10vh, 72px);
   padding: 0;
   flex: none;
@@ -373,5 +373,139 @@ main .settingsPull {
   }
   .weatherPreferences .unitSymbol {
     align-self: center;
+  }
+}
+
+.preferences .settingsBody .editor > .stack[data-panel="Widgets"],
+.preferences .settingsBody .editor > .stack[data-panel="Manage"] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto 1fr;
+  align-self: stretch;
+  gap: clamp(8px, 2.5vh, 22px);
+}
+.editor [data-panel] > .segments,
+.slotCards,
+.editor [data-panel="Manage"] > .row {
+  grid-column: 1/-1;
+}
+.slotCards {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: clamp(8px, 1vw, 24px);
+}
+.preferences .editor .slotCards > .choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  white-space: normal;
+  text-align: left;
+  gap: clamp(4px, 1vh, 14px);
+  border: 1px solid var(--line);
+  border-radius: 1.2rem;
+  min-width: 0;
+  width: 100%;
+  max-width: none;
+  padding: clamp(12px, 1.2vw, 28px);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--a) 7%, var(--surface)),
+    var(--surface) 80%
+  );
+}
+.slotCaption {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.88em;
+  color: var(--muted);
+}
+.editor .slotCaption svg {
+  width: 1.1em;
+  height: 1.1em;
+  color: var(--a);
+}
+.preferences .editor .choice .slotIcon {
+  color: var(--a);
+  height: clamp(26px, 7vh, 60px);
+  width: auto;
+  stroke-width: 1.6;
+  margin: auto 0;
+}
+.slotCards strong {
+  font-size: clamp(16px, 1.3vw, 30px);
+  line-height: 1.15;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.preferences .slotCards small {
+  font-size: 0.92em;
+  font-weight: 400;
+}
+.preferences .editor .slotCards > .choice:is(:hover, :focus-visible) {
+  border-color: var(--a);
+}
+.noSlots {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.55rem;
+  text-align: center;
+  background: var(--surface);
+  border-radius: 1.2rem;
+  padding: 1rem;
+}
+.noSlots svg {
+  color: var(--a);
+  width: 2em;
+  height: 2em;
+}
+.preferences .editor [data-panel="Manage"] > .setting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 0.6em;
+  background: var(--surface);
+  padding: 0.85em;
+}
+.preferences .editor [data-panel="Manage"] :is(.choice, input) {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  background: #11151e;
+}
+.editor [data-panel="Manage"] > .row {
+  display: flex;
+  gap: 0.6em;
+  flex-wrap: wrap;
+}
+.editor [data-panel="Manage"] > .row button:nth-child(n + 3) {
+  flex: 1;
+}
+@media (max-width: 1179px) {
+  .editor [data-panel="Manage"] > .row button {
+    padding-inline: 0.45em;
+    gap: 0.35em;
+  }
+  .preferences .editor .slotCards > .choice {
+    padding: 10px;
+  }
+}
+@media (max-width: 760px) {
+  .slotCards {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr));
+  }
+  .preferences .settingsBody .editor > .stack[data-panel="Manage"] {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .slotCards,
+  .editor [data-panel="Manage"] > .setting {
+    animation: revealValue 0.22s ease-out;
   }
 }
