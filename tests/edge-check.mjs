@@ -104,7 +104,7 @@ try {
       await tap("Security");
       await metrics("Security", ".content,.watchDesk,.watchPanel,.watchStrip");
       await tap("Settings");
-      await metrics("Settings", ".preferences,.settingsBody,.rail");
+      await metrics("Settings", ".preferences,.sectionCards");
       await p.close();
     }
 } finally {

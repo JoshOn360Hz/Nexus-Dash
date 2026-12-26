@@ -1,6 +1,7 @@
 import { DoorbellSettings } from "./DoorbellSettings";
 import { UpdateBadge, UpdateSettings } from "./UpdateSettings";
 import {
+  ArrowLeft,
   Download,
   BellRing,
   Archive,
@@ -12,7 +13,7 @@ import {
   Plug,
   Timer,
 } from "lucide-react";
-import { useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { type Config, config, type Snapshot } from "../../shared/contracts";
 import { keys, type Plugin } from "../../shared/plugins";
 import type { WeatherState } from "../../shared/weather";
@@ -35,6 +36,74 @@ const sections = {
   Backups: Archive,
   Updates: Download,
 };
+function DrawerGrip({ close }: { close: () => void }) {
+  const start = useRef<number | null>(null);
+  return (
+    <button
+      className="drawerGrip"
+      aria-label="Back to dashboard"
+      onPointerDown={(e) => {
+        if (e.isPrimary && e.button === 0) {
+          start.current = e.clientY;
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }
+      }}
+      onPointerUp={(e) => {
+        if (!e.isPrimary || start.current === null) return;
+        const distance = start.current - e.clientY;
+        start.current = null;
+        if (distance > 34 || Math.abs(distance) < 8) close();
+      }}
+      onPointerCancel={() => (start.current = null)}
+      onClick={(e) => {
+        if (!e.detail) close();
+      }}
+    >
+      <span />
+    </button>
+  );
+}
+
+function SettingsMenu({
+  online,
+  open,
+  hidden,
+}: {
+  online: boolean;
+  open: (page: string) => void;
+  hidden: boolean;
+}) {
+  const rail = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = rail.current!;
+    function wheel(e: WheelEvent) {
+      if (
+        e.ctrlKey ||
+        e.deltaX ||
+        !e.deltaY ||
+        el.scrollWidth <= el.clientWidth
+      )
+        return;
+      e.preventDefault();
+      el.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 32 : 1);
+    }
+    el.addEventListener("wheel", wheel, { passive: false });
+    return () => el.removeEventListener("wheel", wheel);
+  }, []);
+  return (
+    <div ref={rail} hidden={hidden} className="sectionCards">
+      {Object.entries(sections).map(([name, Icon]) => (
+        <button key={name} onClick={() => open(name)}>
+          <span>
+            <Icon />
+          </span>
+          {name}
+          {name === "Updates" && <UpdateBadge online={online} />}
+        </button>
+      ))}
+    </div>
+  );
+}
 export function Editor({
   close,
 
@@ -56,19 +125,15 @@ export function Editor({
   online: boolean;
   notify: (s: string) => void;
 }) {
-  const start = useRef<number | null>(null);
   let [c, set] = useState(initial),
     [page, open] = useState(
-      tab === "Settings"
-        ? "Faces"
-        : keys.includes(tab as Plugin)
-          ? "Plugins"
-          : tab,
+      tab === "Settings" ? "" : keys.includes(tab as Plugin) ? "Plugins" : tab,
     ),
     [busy, wait] = useState(false),
     [style, mode] = useState("Style");
   let i = c.faces.findIndex((x) => x.id === c.active),
     f = c.faces[i];
+  const dirty = JSON.stringify(c) !== JSON.stringify(initial);
   async function submit() {
     let parsed = config.safeParse(c);
     if (c.night.enabled && c.night.start === c.night.end)
@@ -92,73 +157,48 @@ export function Editor({
       className="preferences"
       style={{ "--a": f.accent, "--plot": f.accent } as CSSProperties}
     >
-      <div
-        className="toolbar"
-        onPointerDown={(e) => {
-          if (!e.isPrimary || (e.target as Element).closest(".primary")) return;
-          start.current = e.clientY;
-          if (!(e.target as Element).closest("button"))
-            e.currentTarget.setPointerCapture(e.pointerId);
-        }}
-        onPointerUp={(e) => {
-          if (
-            e.isPrimary &&
-            start.current !== null &&
-            start.current - e.clientY > 18
-          )
-            close();
-          start.current = null;
-        }}
-        onPointerCancel={() => (start.current = null)}
-      >
-        <h2>Settings</h2>
-        <button
-          className="settingsGrip"
-          aria-label="Back to dashboard"
-          onClick={close}
-        >
-          <span />
-        </button>
-        {page !== "Plugins" && (
-          <button className="primary" disabled={busy} onClick={submit}>
-            <Check />
-            Save
-          </button>
-        )}
-      </div>
-      <div className="rail">
-        {Object.entries(sections).map(([x, Icon]) => {
-          return (
-            <button key={x} aria-pressed={page === x} onClick={() => open(x)}>
-              <Icon />
-              {x}
-              {x === "Updates" && <UpdateBadge online={online} />}
+      <SettingsMenu online={online} open={open} hidden={!!page} />
+      {(page || dirty) && (
+        <div className="drawerActions">
+          {page && (
+            <button aria-label="Back to settings" onClick={() => open("")}>
+              <ArrowLeft />
+              Back
             </button>
-          );
-        })}
-      </div>
-      <div className="settingsBody" key={page}>
-        {page === "Faces" && (
-          <FaceSettings {...{ c, set, s, w, online, notify, style, mode }} />
-        )}
-        {page === "Night mode" && <NightSettings {...{ c, set }} />}
-        {page === "Weather" && <WeatherSettings {...{ c, set, notify }} />}
-        {page === "Timing" && <TimingSettings {...{ c, set }} />}
-        {page === "Rooms" && <Rooms s={s} c={c} set={set} />}
-        {page === "Plugins" && (
-          <Plugins
-            initial={keys.includes(tab as Plugin) ? (tab as Plugin) : undefined}
-            health={s.health}
-          />
-        )}
-        {page === "Updates" && (
-          <UpdateSettings
-            dirty={JSON.stringify(c) !== JSON.stringify(initial)}
-          />
-        )}
-        {page === "Doorbell" && <DoorbellSettings {...{ s, c, set }} />}
-        {page === "Backups" && <BackupSettings {...{ c, set, notify, open }} />}
-      </div>
+          )}
+          {(dirty || (!!page && !["Plugins", "Updates"].includes(page))) && (
+            <button className="primary" disabled={busy} onClick={submit}>
+              <Check />
+              Save
+            </button>
+          )}
+        </div>
+      )}
+      {page && (
+        <div className="settingsBody" data-section={page} key={page}>
+          {page === "Faces" && (
+            <FaceSettings {...{ c, set, s, w, online, notify, style, mode }} />
+          )}
+          {page === "Night mode" && <NightSettings {...{ c, set }} />}
+          {page === "Weather" && <WeatherSettings {...{ c, set, notify }} />}
+          {page === "Timing" && <TimingSettings {...{ c, set }} />}
+          {page === "Rooms" && <Rooms s={s} c={c} set={set} />}
+          {page === "Plugins" && (
+            <Plugins
+              initial={
+                keys.includes(tab as Plugin) ? (tab as Plugin) : undefined
+              }
+              health={s.health}
+            />
+          )}
+          {page === "Updates" && <UpdateSettings dirty={dirty} />}
+          {page === "Doorbell" && <DoorbellSettings {...{ s, c, set }} />}
+          {page === "Backups" && (
+            <BackupSettings {...{ c, set, notify, open }} />
+          )}
+        </div>
+      )}
+      <DrawerGrip close={close} />
     </div>
   );
 }

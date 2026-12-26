@@ -63,13 +63,13 @@ try {
     assert(widths.every(([client, scroll]) => client >= scroll));
     await click("Settings");
     await p.waitForTimeout(220);
-    const tools = await p.locator(".toolbar button").evaluateAll((xs) =>
+    const tools = await p.locator(".sectionCards button").evaluateAll((xs) =>
       xs.map((x) => {
         let r = x.getBoundingClientRect();
         return [r.y, r.height];
       }),
     );
-    assert.equal(tools.length, 3);
+    assert.equal(tools.length, 9);
     assert(tools.every(([y, h]) => y === tools[0][0] && h === tools[0][1]));
     console.log(
       width,

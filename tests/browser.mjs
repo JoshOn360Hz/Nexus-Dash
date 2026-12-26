@@ -54,13 +54,15 @@ try {
   await click("22");
   await page.waitForTimeout(250);
   await page.getByRole("button", { name: /Night mode (On|Off)/ }).click();
-  await page.locator(".rail").getByText("Faces").click();
+  await click("Back to settings");
+  await click("Faces");
   await click("Analog");
   await click("Save");
   await page.locator(".dial").waitFor();
   await page.reload();
   await page.locator(".dial").waitFor();
   await click("Settings");
+  await click("Faces");
   await click("Studio");
   await click("Save");
   await page.locator(".Studio").waitFor();

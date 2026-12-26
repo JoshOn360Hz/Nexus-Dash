@@ -24,29 +24,6 @@ dialog[open]:has(> .preferences) {
     transform: translateY(0);
   }
 }
-.preferences .toolbar {
-  position: relative;
-  touch-action: none;
-  justify-content: space-between;
-}
-.preferences .toolbar .settingsGrip {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  width: clamp(72px, 16vw, 200px);
-  height: 100%;
-  background: transparent;
-  touch-action: none;
-}
-.settingsGrip span {
-  width: min(60%, 82px);
-  height: 6px;
-  border-radius: 1em;
-  background: var(--muted);
-}
-.settingsGrip:is(:hover, :focus-visible) span {
-  background: var(--a);
-}
 @media (min-aspect-ratio: 5/2) and (min-width: 960px) {
   .pagePane header {
     padding: 1.3vh 2.4vw 0;
@@ -54,16 +31,6 @@ dialog[open]:has(> .preferences) {
   }
   .pagePane > .screen {
     margin: 2vh 2.4vw;
-  }
-  .preferences .toolbar {
-    padding: 0.4rem 1.3rem;
-  }
-  .preferences .rail {
-    padding: 0.6rem;
-    gap: 0.2rem;
-  }
-  .preferences .rail button {
-    padding: 0.5rem 0.8rem;
   }
   .settingsBody {
     padding: 1rem 1.35rem;
@@ -306,27 +273,9 @@ dialog[open]:has(> .preferences) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: auto auto minmax(0, 1fr);
   }
-  .preferences .rail {
-    grid-column: 1/-1;
-    flex-direction: row;
-    padding: 0.2rem 0.65rem;
-    gap: 0.4rem;
-    justify-content: safe center;
-  }
-  .preferences .rail button {
-    padding: 0.25rem 0.55rem;
-    gap: 0.4rem;
-    font-size: 0.9rem;
-  }
   .preferences .settingsBody {
     grid-column: 1/-1;
     padding: 0.6rem 1rem;
-  }
-  .preferences .toolbar {
-    padding-block: 0.2rem;
-  }
-  .preferences .toolbar .settingsGrip {
-    height: 48px;
   }
 }
 

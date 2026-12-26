@@ -18,6 +18,7 @@ try {
       p.getByRole("button", { name, exact: true }).first().tap();
     await p.getByText("Connected", { exact: true }).first().waitFor();
     await tap("Settings");
+    await tap("Faces");
     await tap("Blue");
     await p.waitForTimeout(350);
     const blue = "rgb(154, 202, 255)";
@@ -26,10 +27,10 @@ try {
         .locator(sel)
         .first()
         .evaluate((x) => getComputedStyle(x).backgroundColor);
-    assert.equal(await bg(".toolbar .primary"), blue);
+    assert.equal(await bg(".drawerActions .primary"), blue);
     assert.equal(
       await p
-        .locator(".rail [aria-pressed=true]")
+        .locator(".sectionCards button:first-child > span:first-child")
         .evaluate((x) => getComputedStyle(x).color),
       blue,
     );
@@ -37,8 +38,9 @@ try {
     await p.locator("main > output").waitFor();
     assert.equal(await bg("main > output"), blue);
     await tap("Settings");
+    await tap("Faces");
     assert.equal(await p.locator("output:visible").count(), 0);
-    assert.equal(await bg(".toolbar .primary"), blue);
+    assert.equal(await bg(".drawerActions .primary"), blue);
     console.log(width, "passed");
     await p.close();
   }

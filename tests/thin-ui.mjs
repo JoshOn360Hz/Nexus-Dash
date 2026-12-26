@@ -148,7 +148,7 @@ try {
     const out = await page.evaluate(() =>
       [
         ...document.querySelectorAll(
-          ".pagePane:not([inert]) :is(.content,.face,.lampGrid,.climateDesk,.climateModes,.equipment,.weatherDesk,section,.watchDesk,.cameraRail,.cameraCard,.unitPower),dialog[open],.settingsBody,.rail,.choices,.editor,.colourMenu,.lightTools",
+          ".pagePane:not([inert]) :is(.content,.face,.lampGrid,.climateDesk,.climateModes,.equipment,.weatherDesk,section,.watchDesk,.cameraRail,.cameraCard,.unitPower),dialog[open],.settingsBody,.choices,.editor,.colourMenu,.lightTools",
         ),
       ]
         .filter((e) => e.clientHeight && e.clientWidth)
@@ -160,8 +160,8 @@ try {
         .filter((x) => x[1] > 1 || x[2] > 1),
     );
     assert.deepEqual(
-      out.filter(
-        ([key]) => !["cameraRail", "settingsBody", "rail"].includes(key),
+      out.filter(([key, x]) =>
+        key === "settingsBody" ? x > 1 : key !== "cameraRail",
       ),
       [],
       name,
@@ -213,6 +213,17 @@ try {
       assert.equal(await page.locator(".activeCamera").count(), 1);
     }
     await btn("Settings").click();
+    await metrics("Menu");
+    if (width === 1527) {
+      const cards = page.locator(".sectionCards");
+      await page.mouse.move(1150, 125);
+      await page.mouse.down();
+      await page.mouse.move(500, 125, { steps: 12 });
+      await page.mouse.up();
+      assert((await cards.evaluate((el) => el.scrollLeft)) > 250);
+      await cards.evaluate((el) => (el.scrollLeft = 0));
+    }
+    await btn("Faces").click();
     await metrics("Faces");
     await btn("Widgets").click();
     await page.locator(".settingsBody .choice").first().click();
@@ -228,8 +239,32 @@ try {
       "Backups",
       "Updates",
     ]) {
-      await page.locator(".rail").getByText(name, { exact: true }).click();
+      await btn("Back to settings").click();
+      await page
+        .locator(".sectionCards")
+        .getByText(name, { exact: true })
+        .click();
       await metrics(name + "Settings");
+    }
+    if (width === 1527) {
+      const client = await page.context().newCDPSession(page);
+      const swipe = async (from, to) => {
+        for (const [type, y] of [
+          ["touchStart", from],
+          ["touchMove", to],
+          ["touchEnd", null],
+        ])
+          await client.send("Input.dispatchTouchEvent", {
+            type,
+            touchPoints: y === null ? [] : [{ x: 740, y }],
+          });
+      };
+      await swipe(height - 14, height - 120);
+      await page.locator(".preferences").waitFor({ state: "hidden" });
+      await swipe(15, 120);
+      await page.locator(".sectionCards").waitFor();
+      await swipe(height - 14, height - 120);
+      await page.locator(".preferences").waitFor({ state: "hidden" });
     }
   }
 } finally {

@@ -49,7 +49,9 @@ try {
   await button("Updates").tap();
   await button("Check now").tap();
   await button("Install update").tap();
-  await page.locator(".rail .updateBadge").waitFor();
+  await page
+    .locator(".sectionCards .updateBadge")
+    .waitFor({ state: "attached" });
   const columns = await page
     .locator(".updateVersions code")
     .evaluateAll((rows) => rows.map((r) => r.getBoundingClientRect().left));
