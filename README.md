@@ -1,6 +1,37 @@
-# Nexus
+<p align="center">
+  <img src="screenshots/logo.png" width="96" height="96" alt="">
+</p>
 
-Nexus is a touchscreen smart home dashboard for Raspberry Pi, designed for the Corsair Xeneon Edge’s wide 2560 × 720 display. It combines a customisable clock, lighting controls, climate controls, weather and live UniFi Protect cameras. It opens fullscreen in Chromium when the Pi starts.
+<h1 align="center">Nexus</h1>
+
+Nexus is a touchscreen smart home dashboard for Raspberry Pi, designed for the Corsair XENEON EDGE’s 2560 × 720 display. It opens full screen in Chromium when the Pi starts.
+
+![Nexus Home with a mountain sunset, clock, weather, lights and camera widgets](screenshots/sc2.png)
+
+<details>
+<summary><strong>Explore the dashboard</strong> · Weather, lights, colour picker, climate and settings</summary>
+
+### Weather
+
+![Local conditions, hourly temperatures and a seven-day forecast](screenshots/sc1.png)
+
+### Lights
+
+![Individual brightness sliders and power controls for six lights](screenshots/sc3.png)
+
+### Colour picker
+
+![Colour wheel, hex input, presets and saved colours](screenshots/sc4.png)
+
+### Climate
+
+![Air conditioner temperature dial, fan speeds and air purifier readings](screenshots/sc5.png)
+
+### Settings
+
+![Swipeable settings cards for clock faces, navigation, night mode, weather and display](screenshots/sc6.png)
+
+</details>
 
 ## Install on a Raspberry Pi
 
