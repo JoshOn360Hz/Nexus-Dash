@@ -6,6 +6,10 @@ self.addEventListener("install", (event) =>
         page = await fetch("/", { cache: "reload" });
       let html = await page.clone().text();
       await c.addAll([
+        "/brands/HA.png",
+        "/brands/HB.png",
+        "/brands/SB.jpg",
+        "/brands/Protect.png",
         "/alpine.svg",
         "/dunes.svg",
         "/aurora.svg",

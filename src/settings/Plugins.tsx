@@ -1,16 +1,17 @@
+import { PhoneSetup } from "./PhoneSetup";
 import {
-  ArrowLeft,
   Check,
+  QrCode,
   ChevronRight,
   LoaderCircle,
   PlugZap,
   RotateCcw,
-  ShieldCheck,
   TriangleAlert,
   Unplug,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
+  labels,
   keys,
   plugins,
   secret,
@@ -20,41 +21,35 @@ import {
 import { api } from "../lib/api";
 import { marks } from "./pluginIcons";
 
-const labels: Record<string, string> = {
-  PROTECT_URL: "Console name or address",
-  PROTECT_TOKEN: "Protect API key",
-  HA_URL: "Server URL",
-  HB_URL: "Homebridge address",
-  GO2RTC: "go2rtc URL",
-  HA_TOKEN: "Long-lived access token",
-  HB_USER: "Username",
-  HB_PASSWORD: "Password",
-  SB_TOKEN: "Token",
-  SB_SECRET: "Secret key",
-};
 const hints = {
   Protect:
-    "Enter unifi/ or your console IP and a local Protect API key. Discovery only reads camera details. Viewing a camera enables missing RTSPS streams automatically.",
+    "Use a local Protect API key. Discovery is read-only. Viewing a camera enables its RTSPS stream if needed.",
   HA: "Use a long-lived access token from your Home Assistant profile.",
-  HB: "Enter homebridge.local and your Homebridge UI login. For a different port, include it after the name.",
+  HB: "Use your Homebridge UI login. Include the port if it differs from 8581.",
   SB: "Use the token and secret from SwitchBot Developer Options. Supports PM2.5 purifier models.",
   Gateway:
     "Configure cam0 through cam3 and their _low streams in go2rtc. Keep camera passwords on the gateway.",
 };
 export function Plugins({
-  initial,
+  id,
+  choose,
   health,
 }: {
-  initial?: Plugin;
+  id?: Plugin;
+  choose: (key: Plugin) => void;
   health: Record<string, string>;
 }) {
+  const [phone, showPhone] = useState(false);
   const [pin, setPin] = useState("");
-  const [id, select] = useState(initial),
-    [all, set] = useState<Record<Plugin, Info>>(),
+  const [all, set] = useState<Record<Plugin, Info>>(),
     [fields, edit] = useState<Record<string, string>>({}),
     [busy, wait] = useState(""),
     [note, report] = useState<{ message?: string; error?: string }>({}),
     [confirm, ask] = useState(false);
+  const resultPanel = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    resultPanel.current?.scrollIntoView({ block: "nearest" });
+  }, [pin, confirm, note, busy]);
   async function refresh() {
     try {
       set(await api("plugins"));
@@ -65,13 +60,6 @@ export function Plugins({
   useEffect(() => {
     void refresh();
   }, []);
-  function choose(next?: Plugin) {
-    setPin("");
-    select(next);
-    edit({});
-    report({});
-    ask(false);
-  }
   async function run(op: string) {
     if (busy) return;
     wait(op);
@@ -100,69 +88,82 @@ export function Plugins({
         {note.error && <button onClick={refresh}>Retry</button>}
       </div>
     );
+  function status(k: Plugin, info: Info) {
+    const text = info.enabled
+      ? health[k] || "Connecting"
+      : info.configured
+        ? "Paused"
+        : "Set up";
+    return (
+      <span className="pluginState" data-state={info.enabled ? text : "idle"}>
+        {text}
+      </span>
+    );
+  }
   if (!id)
     return (
-      <div className="stack">
-        <div>
-          <h2>Plugins</h2>
-          <p>Manage connections for every display on this server.</p>
-        </div>
-        <div className="catalog">
-          {keys
-            .filter((k) => k !== "Gateway" || all.Gateway.configured)
-            .map((k) => {
-              const Icon = marks[k],
-                x = all[k];
-              return (
-                <button key={k} onClick={() => choose(k)}>
-                  <span className={"mark " + k}>
-                    <Icon />
-                  </span>
-                  <div>
-                    <strong>{plugins[k].name}</strong>
-                    <small>{plugins[k].detail}</small>
-                    <em>
-                      {x.enabled
-                        ? health[k] || "Connecting"
-                        : x.configured
-                          ? "Paused"
-                          : "Set up"}
-                    </em>
-                  </div>
-                  <ChevronRight />
-                </button>
-              );
-            })}
-        </div>
+      <div className="pluginGrid">
+        {keys
+          .filter((k) => k !== "Gateway" || all.Gateway.configured)
+          .map((k) => {
+            const Icon = marks[k];
+            return (
+              <button
+                key={k}
+                className={"pluginTile " + k}
+                onClick={() => choose(k)}
+              >
+                <span className={"mark " + k}>
+                  <Icon />
+                </span>
+                {status(k, all[k])}
+                <strong>{plugins[k].name}</strong>
+                <small>{plugins[k].detail}</small>
+                <ChevronRight />
+              </button>
+            );
+          })}
       </div>
     );
   let Icon = marks[id],
     info = all[id],
     plugin = plugins[id];
   return (
-    <div className="pluginForm">
-      <div className="row">
-        <button
-          aria-label="All plugins"
-          disabled={!!busy}
-          onClick={() => choose()}
-        >
-          <ArrowLeft />
-        </button>
-        <span className={"mark " + id}>
-          <Icon />
-        </span>
+    <div className="pluginDetail">
+      {phone && (
+        <PhoneSetup
+          id={id}
+          close={() => showPhone(false)}
+          receive={(values) => {
+            setPin("");
+            edit({ ...fields, ...values, PIN: "" });
+            report({
+              message:
+                "Received from phone. Review the details before enabling.",
+            });
+            showPhone(false);
+          }}
+        />
+      )}
+      <section className="pluginSummary">
+        <div>
+          <span className={"mark " + id}>
+            <Icon />
+          </span>
+          {status(id, info)}
+        </div>
         <h2>{plugin.name}</h2>
-        <small className="ml-auto">
-          {info.enabled
-            ? health[id]
-            : info.configured
-              ? "Paused"
-              : "Not configured"}
-        </small>
-      </div>
-      <p>{hints[id]}</p>
-      <div className="pluginFields">
+        <p>{hints[id]}</p>
+        <button
+          className="phoneLaunch"
+          disabled={!!busy}
+          onClick={() => showPhone(true)}
+        >
+          <QrCode />
+          Use phone
+        </button>
+      </section>
+      <div className="connectionFields">
         {plugin.fields.map((k) => (
           <label key={k}>
             {labels[k]}
@@ -201,7 +202,7 @@ export function Plugins({
           </label>
         ))}
       </div>
-      <div className="row">
+      <div className="connectionActions">
         <button disabled={!!busy} onClick={() => run("test")}>
           <PlugZap />
           {id === "Protect" ? "Discover cameras" : "Test connection"}
@@ -227,58 +228,57 @@ export function Plugins({
           </button>
         )}
       </div>
-      {pin && (
-        <div className="certCheck">
-          <strong>Verify the console certificate</strong>
-          <small>
-            Match this SHA-256 fingerprint to the certificate on your trusted
-            console first.
-          </small>
-          <code>{pin}</code>
-          <button
-            onClick={() => {
-              edit({ ...fields, PIN: pin });
-              setPin("");
-              report({
-                message:
-                  "Certificate selected. Discover cameras or save to connect.",
-              });
-            }}
-          >
-            Trust this certificate
-          </button>
+      {(pin || confirm || busy || note.error || note.message) && (
+        <div ref={resultPanel} className="pluginResult">
+          {pin && (
+            <div className="certCheck">
+              <strong>Verify the console certificate</strong>
+              <small>
+                Match this SHA-256 fingerprint to the certificate on your
+                trusted console first.
+              </small>
+              <code>{pin}</code>
+              <button
+                onClick={() => {
+                  edit({ ...fields, PIN: pin });
+                  setPin("");
+                  report({
+                    message:
+                      "Certificate selected. Discover cameras or save to connect.",
+                  });
+                }}
+              >
+                Trust this certificate
+              </button>
+            </div>
+          )}
+          {confirm && (
+            <div className="row">
+              Remove saved settings and restore server defaults?
+              <button onClick={() => run("reset")}>Confirm reset</button>
+              <button onClick={() => ask(false)}>Cancel</button>
+            </div>
+          )}
+          <div className="feedback" role="status">
+            {busy ? (
+              <>
+                <LoaderCircle />
+                Contacting server…
+              </>
+            ) : note.error ? (
+              <>
+                <TriangleAlert />
+                {note.error}
+              </>
+            ) : note.message ? (
+              <>
+                <Check />
+                {note.message}
+              </>
+            ) : null}
+          </div>
         </div>
       )}
-      {confirm && (
-        <div className="row">
-          Remove saved settings and restore server defaults?
-          <button onClick={() => run("reset")}>Confirm reset</button>
-          <button onClick={() => ask(false)}>Cancel</button>
-        </div>
-      )}
-      <div className="feedback" role="status">
-        {busy ? (
-          <>
-            <LoaderCircle />
-            Contacting server…
-          </>
-        ) : note.error ? (
-          <>
-            <TriangleAlert />
-            {note.error}
-          </>
-        ) : note.message ? (
-          <>
-            <Check />
-            {note.message}
-          </>
-        ) : (
-          <>
-            <ShieldCheck />
-            Credentials are encrypted on the server. Changes apply immediately.
-          </>
-        )}
-      </div>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { registerPhoneSetup } from "./server/phoneSetup.ts";
 import { registerUpdates, revision } from "./server/updates.ts";
 import cookie from "@fastify/cookie";
 import rate from "@fastify/rate-limit";
@@ -42,6 +43,7 @@ const broadcast = () => {
 };
 registerAccess(app, origin, port, password);
 registerUpdates(app);
+registerPhoneSetup(app);
 app.get("/api/events", { websocket: true }, (s) => {
   const send = () => {
     if (s.readyState === 1) s.send(JSON.stringify(state));

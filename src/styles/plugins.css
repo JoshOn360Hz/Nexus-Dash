@@ -1,0 +1,290 @@
+.settingsBody[data-section="Plugins"] {
+  container-type: inline-size;
+}
+.pluginGrid,
+.pluginDetail {
+  display: grid;
+  gap: clamp(12px, 1vw, 28px);
+  min-height: min(100%, 21rem);
+  align-content: center;
+}
+.pluginGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+.pluginTile,
+.pluginSummary,
+.connectionFields,
+.connectionActions {
+  border: 1px solid var(--line);
+  border-radius: 1.2rem;
+  padding: clamp(12px, 1.2vw, 32px);
+  background: var(--surface);
+  min-width: 0;
+}
+.pluginTile,
+.pluginSummary {
+  --tone: #87cbff;
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--tone) 10%, transparent),
+      transparent 72%
+    ),
+    var(--surface);
+}
+.pluginTile.HB {
+  --tone: #c2a3fa;
+}
+.pluginTile.SB {
+  --tone: #88d4b9;
+}
+.pluginTile.Protect,
+.mark.Protect {
+  --tone: #92aefe;
+}
+.mark.Protect {
+  color: var(--tone);
+}
+.pluginGrid .pluginTile {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: auto minmax(1rem, 1fr) auto auto;
+  text-align: left;
+  gap: 0.4rem;
+  min-height: clamp(170px, 58dvh, 19rem);
+  align-items: center;
+}
+.pluginTile strong {
+  grid-area: 3/1/4/-1;
+  font-size: clamp(18px, 1.45vw, 34px);
+  font-weight: 550;
+  letter-spacing: -0.025em;
+}
+.pluginTile small {
+  grid-area: 4/1/5/-1;
+  padding-right: 1.4rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.pluginTile > svg {
+  grid-area: 4/2;
+  justify-self: end;
+  width: 1.15rem;
+  color: var(--tone);
+}
+.pluginTile:hover,
+.pluginTile:focus-visible {
+  border-color: var(--tone);
+}
+.pluginTile .mark,
+.pluginSummary .mark {
+  width: clamp(42px, 4vw, 84px);
+  height: auto;
+  aspect-ratio: 1;
+}
+.pluginState {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  font-size: 0.82rem;
+  font-weight: 550;
+  color: #ffc487;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+  padding: 0.45em 0.8em;
+  border-radius: 1em;
+}
+.pluginState:before {
+  content: "";
+  width: 0.52em;
+  height: 0.52em;
+  background: currentColor;
+  border-radius: 50%;
+}
+.pluginState[data-state="Connected"] {
+  color: #8be2bb;
+}
+.pluginState[data-state="idle"] {
+  color: var(--muted);
+}
+.pluginDetail {
+  grid-template-columns: 1fr 1.55fr 1fr;
+}
+.pluginSummary,
+.connectionFields,
+.connectionActions {
+  display: grid;
+  align-content: center;
+  gap: 0.75rem;
+}
+.pluginSummary > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pluginSummary h2 {
+  font-size: 1.35rem;
+}
+.pluginSummary p {
+  font-size: 0.88rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.connectionFields,
+.connectionActions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.connectionFields label,
+.connectionActions button:nth-child(-n + 2),
+.connectionActions button:last-child:nth-child(3),
+.pluginResult {
+  grid-column: 1/-1;
+}
+.connectionFields:has(label:nth-child(3)) label:not(:first-child) {
+  grid-column: auto;
+}
+.connectionFields label {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  font-size: 0.92rem;
+}
+.connectionFields input {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 0.75em;
+}
+.connectionActions button {
+  padding: 0.55em;
+  min-height: 46px;
+  font-size: 0.95rem;
+  gap: 0.4em;
+}
+.pluginResult {
+  overflow-wrap: anywhere;
+}
+.pluginResult .row {
+  flex-wrap: wrap;
+}
+@container (max-width:980px) {
+  .pluginDetail {
+    grid-template-columns: 1fr 1.5fr;
+  }
+  .connectionActions {
+    grid-column: 1/-1;
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .connectionActions button {
+    flex: auto;
+  }
+  .pluginTile small {
+    font-size: 0.8rem;
+  }
+}
+@container (max-width:630px) {
+  .pluginDetail {
+    grid-template-columns: 1fr;
+  }
+  .pluginGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  }
+  .pluginGrid .pluginTile {
+    min-height: 155px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pluginDetail,
+  .pluginGrid {
+    animation: sectionIn 0.22s ease-out;
+  }
+}
+
+.connectionFields label {
+  text-transform: none;
+}
+@container (min-width:805px) and (max-width:980px) {
+  .pluginDetail {
+    grid-template-columns: 1fr 1.5fr 1fr;
+    gap: 10px;
+  }
+  .connectionActions {
+    display: grid;
+    grid-column: auto;
+  }
+  .connectionActions button {
+    padding: 0.35em;
+    font-size: 0.87rem;
+  }
+  .connectionFields,
+  .connectionActions,
+  .pluginSummary {
+    gap: 0.5rem;
+    padding: 10px;
+  }
+  .connectionFields input {
+    padding: 0.5rem;
+  }
+  .pluginSummary p {
+    font-size: 0.8rem;
+  }
+  .pluginGrid .pluginTile small {
+    min-height: 2.8em;
+  }
+}
+
+.mark:has(> img) {
+  background: transparent;
+  overflow: hidden;
+}
+.mark > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pluginSummary .phoneLaunch {
+  min-height: 44px;
+  padding: 0.5em;
+  background: var(--soft);
+  font-size: 0.92rem;
+}
+.pluginSummary:has(.phoneLaunch) {
+  gap: 0.45rem;
+}
+.pluginSummary:has(.phoneLaunch) .mark {
+  width: clamp(38px, 13vh, 64px);
+}
+.phoneSetup[open] {
+  display: flex;
+  align-items: center;
+  gap: 2vw;
+  padding: clamp(12px, 3vh, 30px);
+  max-width: 850px;
+  max-height: 96dvh;
+}
+.phoneSetup > svg {
+  width: min(73dvh, 32vw, 280px);
+  height: auto;
+  flex: none;
+  border-radius: 14px;
+}
+.phoneSetup > div {
+  min-width: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+.phoneSetup code {
+  overflow-wrap: anywhere;
+  color: var(--a);
+  font-size: 0.8rem;
+}
+@media (max-width: 640px) {
+  .phoneSetup[open] {
+    flex-direction: column;
+  }
+  .phoneSetup > svg {
+    width: min(65vw, 32dvh);
+  }
+}

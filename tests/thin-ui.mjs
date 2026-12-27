@@ -129,13 +129,29 @@ try {
       return route.fulfill({ json: next });
     }
     return route.fulfill({
-      json: route.request().url().includes("/places?q=Ab")
-        ? [{ location: "Abingdon", lat: 51.67, lon: -1.28 }]
-        : route.request().url().includes("plugins")
-          ? { HA: {}, HB: {}, SB: {}, Protect: {}, Gateway: {} }
-          : route.request().url().includes("/weather")
-            ? weather
-            : config,
+      json: route.request().url().endsWith("/phone")
+        ? {
+            url: "https://192.168.1.20:30000/example-qr-token",
+            fingerprint: "AB:".repeat(32),
+            key: "mock",
+          }
+        : route.request().url().includes("/places?q=Ab")
+          ? [{ location: "Abingdon", lat: 51.67, lon: -1.28 }]
+          : route.request().url().includes("plugins")
+            ? Object.fromEntries(
+                ["HA", "HB", "SB", "Protect", "Gateway"].map((k) => [
+                  k,
+                  {
+                    values: {},
+                    configured: ["HB", "SB", "Protect"].includes(k),
+                    enabled: ["HB", "SB", "Protect"].includes(k),
+                    source: "Display",
+                  },
+                ]),
+              )
+            : route.request().url().includes("/weather")
+              ? weather
+              : config,
     });
   });
   await page.routeWebSocket("**/api/events", (ws) =>
@@ -409,6 +425,27 @@ try {
         .getByText(name, { exact: true })
         .click();
       await metrics(name + "Settings");
+      if (name === "Plugins" && [1527, 1024, 2560].includes(width)) {
+        assert.equal(
+          await page.locator(".pluginTile img").evaluateAll(async (images) => {
+            await Promise.all(images.map((img) => img.decode()));
+            return images.length;
+          }),
+          4,
+        );
+        for (const key of ["HA", "HB", "SB", "Protect"]) {
+          await page.locator(".pluginTile." + key).tap();
+          await page.locator(".connectionActions").waitFor({ timeout: 2000 });
+          await metrics(key + "Setup");
+          if (key === "HB") {
+            await btn("Use phone").tap();
+            await page.locator(".phoneSetup>svg").waitFor({ timeout: 2000 });
+            await metrics("PhoneQR");
+            await btn("Close phone setup").tap();
+          }
+          await btn("All plugins").tap({ timeout: 2000 });
+        }
+      }
       if (name === "Rooms" && width === 1527) {
         await btn("Room for Desk").tap();
         await btn("New room").tap();

@@ -34,3 +34,16 @@ export type Info = {
   source: string;
   values: Record<string, string>;
 };
+
+export const labels: Record<string, string> = {
+  PROTECT_URL: "Console name or address",
+  PROTECT_TOKEN: "Protect API key",
+  HA_URL: "Server URL",
+  HB_URL: "Homebridge address",
+  GO2RTC: "go2rtc URL",
+  HA_TOKEN: "Long-lived access token",
+  HB_USER: "Username",
+  HB_PASSWORD: "Password",
+  SB_TOKEN: "Token",
+  SB_SECRET: "Secret key",
+};

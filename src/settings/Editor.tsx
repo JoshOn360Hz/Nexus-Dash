@@ -126,6 +126,9 @@ export function Editor({
   online: boolean;
   notify: (s: string) => void;
 }) {
+  const [plugin, selectPlugin] = useState<Plugin | undefined>(
+    keys.includes(tab as Plugin) ? (tab as Plugin) : undefined,
+  );
   let [c, edit] = useState(initial),
     [invalid, setInvalid] = useState(false),
     [page, open] = useState(
@@ -164,7 +167,10 @@ export function Editor({
       <SettingsMenu c={c} s={s} online={online} open={open} hidden={!!page} />
       {page && (
         <div className="drawerActions">
-          <button aria-label="Back to settings" onClick={() => open("")}>
+          <button
+            aria-label={plugin ? "All plugins" : "Back to settings"}
+            onClick={() => (plugin ? selectPlugin(undefined) : open(""))}
+          >
             <ArrowLeft />
             Back
           </button>
@@ -181,9 +187,9 @@ export function Editor({
           {page === "Rooms" && <Rooms s={s} c={c} set={set} />}
           {page === "Plugins" && (
             <Plugins
-              initial={
-                keys.includes(tab as Plugin) ? (tab as Plugin) : undefined
-              }
+              key={plugin ?? "all"}
+              id={plugin}
+              choose={selectPlugin}
               health={s.health}
             />
           )}

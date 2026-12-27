@@ -76,3 +76,9 @@ cd ~/Nexus-Dash
 export PATH="/opt/homebridge/bin:$PATH"
 git pull --ff-only && node install-pi.mjs
 ```
+
+## Enter plugin details from a phone
+
+On the Pi, open **Settings → Plugins**, select a plugin and tap **Use phone**. Scan the code from the same local network. The temporary HTTPS form accepts one submission and expires after three minutes. If a certificate warning appears, compare the SHA-256 fingerprint with the display before entering credentials. If you cannot verify it, use the display instead.
+
+Tap **Send to display**, review the fields on the Pi, then **Save & enable**. Blank fields keep their previous values. Closing the QR panel cancels the session. The main dashboard stays on localhost.
