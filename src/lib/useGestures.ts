@@ -49,13 +49,15 @@ export function useGestures(
       p.block = false;
       const target = e.target as Element;
       p.grip = !!target.closest(".drawerGrip");
-      const strip = target.closest(".cameraRail,.equipment");
+      const strip = target.closest(".equipment");
       if (strip && strip.scrollWidth > strip.clientWidth) return;
       if (
         (!p.grip && blocked) ||
         e.button !== 0 ||
         (!p.grip &&
-          target.closest("input,select,dialog,[role=slider],footer,video"))
+          target.closest(
+            "input,select,dialog,[role=slider],footer,video:not(.cameraRail video)",
+          ))
       )
         return;
       if (p.grip) target.closest(".drawerGrip")!.setPointerCapture(e.pointerId);

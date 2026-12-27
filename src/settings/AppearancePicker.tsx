@@ -73,6 +73,7 @@ function Gallery({
   return (
     <dialog
       className="appearanceGallery"
+      data-gallery={panel}
       ref={dialog}
       aria-label={panel}
       onCancel={exit.onCancel}

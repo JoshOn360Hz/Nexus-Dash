@@ -179,21 +179,24 @@
   display: flex;
   gap: clamp(12px, 1cqw, 28px);
   height: 100%;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
-  scrollbar-width: thin;
-  scrollbar-color: var(--line) transparent;
+  flex-wrap: wrap;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 .cameraRail,
-.cameraRail *,
+.cameraRail * {
+  touch-action: pan-y;
+  -webkit-user-drag: none;
+}
+
 .equipment,
 .equipment * {
   touch-action: pan-x pan-y;
 }
 .cameraCard {
   --caption: clamp(60px, 16cqh, 80px);
-  flex: 1 0 min(100%, max(17rem, calc((100cqh - var(--caption)) * 1.77)));
+  flex: 1 1 min(100%, clamp(220px, 17cqw, 320px));
+  min-height: 146px;
   min-width: 0;
   display: grid;
   padding: 0;
@@ -205,7 +208,6 @@
   border: 2px solid var(--line);
   border-radius: 1.1rem;
   background: var(--surface);
-  scroll-snap-align: center;
 }
 .cameraCard.activeCamera {
   border-color: var(--a);
@@ -274,9 +276,4 @@
   max-width: calc(178cqh + 2rem);
   margin: auto;
   height: 100%;
-}
-@media (prefers-reduced-motion: reduce) {
-  .cameraRail {
-    scroll-behavior: auto;
-  }
 }

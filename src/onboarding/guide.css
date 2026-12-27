@@ -94,6 +94,7 @@ dialog.setupGuide[data-intro="true"] {
   justify-content: flex-end;
 }
 .guideActions .guideSkip {
+  margin-right: auto;
   background: transparent;
   color: #c2ccdd;
   padding-inline: 0.6em;
@@ -280,14 +281,11 @@ dialog.setupGuide[data-intro="true"] {
   display: grid;
   grid-template-columns: 1fr;
   max-width: 39rem;
+  border-radius: 0;
   padding: 0;
   background: none;
   border: 0;
   box-shadow: none;
-}
-.setupGuide[data-welcome="true"] .guideActions {
-  flex-direction: row-reverse;
-  justify-content: flex-end;
 }
 .setupGuide[data-welcome="true"] .guideCopy h2 {
   font-size: clamp(38px, 5vw, 86px);

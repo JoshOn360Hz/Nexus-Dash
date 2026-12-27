@@ -14,8 +14,19 @@ try {
   page.setDefaultTimeout(6000);
   const config = defaults();
   await page.route("**/api/**", (route) => route.fulfill({ json: config }));
+  const cameras = Array.from({ length: 5 }, (_, i) => ({
+    id: String(i),
+    name: "Camera " + i,
+    online: false,
+  }));
   await page.routeWebSocket("**/api/events", (ws) =>
-    ws.send(JSON.stringify({ devices: [], health: {} })),
+    ws.send(
+      JSON.stringify({
+        devices: [],
+        cameras,
+        health: { Protect: "Connected" },
+      }),
+    ),
   );
   await page.setViewportSize({ width: 2560, height: 720 });
   await page.goto("http://127.0.0.1:4317/");
@@ -64,6 +75,21 @@ try {
   assert(during > 0 && during < (await pos()));
   assert(panel > 0 && panel < 2560, "Page transition: " + panel);
   assert.equal(await active.getAttribute("data-name"), "Lights");
+  await tab("Security").tap();
+  await page.waitForTimeout(450);
+  const rail = active.locator(".cameraRail");
+  assert.equal(await rail.locator(".cameraCard").count(), 5);
+  assert(
+    await rail.evaluate(
+      (el) =>
+        el.scrollWidth === el.clientWidth &&
+        el.scrollHeight === el.clientHeight,
+    ),
+  );
+  await rail.getByRole("button", { name: "View Camera 2" }).tap();
+  await rail.locator(".activeCamera h2").getByText("Camera 2").waitFor();
+  await swipe(300);
+  assert.equal(await active.getAttribute("data-name"), "Climate");
   await tab("Home").tap();
   await page.waitForTimeout(420);
   await page.setViewportSize({ width: 390, height: 844 });

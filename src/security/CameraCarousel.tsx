@@ -1,9 +1,4 @@
-import {
-  useLayoutEffect,
-  useRef,
-  useSyncExternalStore,
-  type ReactNode,
-} from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import type { Camera } from "../../shared/contracts";
 import { ChevronRight } from "lucide-react";
 
@@ -31,39 +26,8 @@ export function CameraCarousel({
   preview: (index: number) => ReactNode;
   controls: ReactNode;
 }) {
-  const rail = useRef<HTMLDivElement>(null);
-  const current = rows[selected].id;
-  useLayoutEffect(() => {
-    const el = rail.current!;
-    const card = el.querySelector<HTMLElement>(".activeCamera")!;
-    el.scrollTo({
-      left: card.offsetLeft - (el.clientWidth - card.offsetWidth) / 2,
-      behavior:
-        (el.scrollLeft || el.dataset.ready) &&
-        !matchMedia("(prefers-reduced-motion: reduce)").matches
-          ? "smooth"
-          : "instant",
-    });
-    el.dataset.ready = "true";
-  }, [current, selected, rows.length]);
-  useLayoutEffect(() => {
-    const el = rail.current!;
-    function wheel(e: WheelEvent) {
-      if (
-        e.ctrlKey ||
-        e.deltaX ||
-        !e.deltaY ||
-        el.scrollWidth <= el.clientWidth
-      )
-        return;
-      e.preventDefault();
-      el.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 32 : 1);
-    }
-    el.addEventListener("wheel", wheel, { passive: false });
-    return () => el.removeEventListener("wheel", wheel);
-  }, []);
   return (
-    <div className="cameraRail" ref={rail} aria-label="Cameras" role="region">
+    <div className="cameraRail" aria-label="Cameras" role="region">
       {rows.map((row, k) =>
         k === selected ? (
           <section className="cameraCard activeCamera" key={row.id}>

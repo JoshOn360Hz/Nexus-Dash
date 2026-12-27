@@ -270,11 +270,14 @@ try {
     if (width === 1527) {
       const rail = page.locator(".cameraRail");
       const box = await rail.boundingBox();
-      await page.mouse.move(box.x + 850, box.y + 80);
+      await page.mouse.move(box.x + 200, box.y + 80);
       await page.mouse.down();
-      await page.mouse.move(box.x + 200, box.y + 80, { steps: 15 });
+      await page.mouse.move(box.x + 650, box.y + 80, { steps: 15 });
       await page.mouse.up();
-      assert((await rail.evaluate((el) => el.scrollLeft)) > 300);
+      await page
+        .locator('.pagePane[data-name="Climate"]:not([inert])')
+        .waitFor();
+      await tab("Security");
       assert.equal(
         await page.locator(".activeCamera h2").textContent(),
         "Camera 1",
@@ -377,6 +380,17 @@ try {
       const gallery = page.locator(".appearanceGallery");
       await btn("Wallpaper · Alpine").tap();
       await metrics("Wallpapers");
+      assert.deepEqual(await gallery.boundingBox(), {
+        x: 0,
+        y: 0,
+        width,
+        height,
+      });
+      const previewBox = await gallery
+        .locator(".preview")
+        .first()
+        .boundingBox();
+      assert(previewBox.height > height * 0.45);
       const strip = gallery.locator(".galleryRail");
       const box = await strip.boundingBox();
       await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2);

@@ -284,14 +284,14 @@ export function SetupGuide({ c, save, go, finish }: Props) {
         </div>
         {index === 1 && <Location c={c} save={save} />}
         <div className="guideActions">
-          {index > 0 && (
-            <button aria-label="Previous step" onClick={() => visit(index - 1)}>
-              <ArrowLeft />
-            </button>
-          )}
           {index < tour.length - 1 && (
             <button className="guideSkip" onClick={finish}>
               {intro ? "Skip setup" : "Skip tour"}
+            </button>
+          )}
+          {index > 0 && (
+            <button aria-label="Previous step" onClick={() => visit(index - 1)}>
+              <ArrowLeft />
             </button>
           )}
           <button className="primary" onClick={() => visit(index + 1)}>
