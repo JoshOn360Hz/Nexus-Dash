@@ -18,18 +18,20 @@ export function AppearancePicker(props: Props) {
       {(["Theme", "Wallpaper"] as const).map((name) => {
         const value = name === "Theme" ? props.f.theme : props.f.background;
         return (
-          <div className="setting" key={name}>
+          <button
+            key={name}
+            className="setting appearanceRow"
+            aria-label={name + " · " + value}
+            aria-haspopup="dialog"
+            onClick={() => show(name)}
+          >
             {name}
-            <button
-              className="choice"
-              aria-label={name + " · " + value}
-              onClick={() => show(name)}
-            >
+            <span className="choice">
               {name === "Theme" ? <Palette /> : <Image />}
               {value}
               <ChevronDown />
-            </button>
-          </div>
+            </span>
+          </button>
         );
       })}
       {panel && (
@@ -73,7 +75,6 @@ function Gallery({
   return (
     <dialog
       className="appearanceGallery"
-      data-gallery={panel}
       ref={dialog}
       aria-label={panel}
       onCancel={exit.onCancel}

@@ -378,7 +378,23 @@ try {
     }
     if ([1024, 1527, 2560].includes(width)) {
       const gallery = page.locator(".appearanceGallery");
-      await btn("Wallpaper · Alpine").tap();
+      const labelTap = { position: { x: 16, y: 20 } };
+      await btn("Theme · Dark").tap(labelTap);
+      await metrics("Themes");
+      assert.deepEqual(await gallery.boundingBox(), {
+        x: 0,
+        y: 0,
+        width,
+        height,
+      });
+      const dismiss = gallery.getByRole("button", { name: "Dismiss" });
+      const closeBox = await dismiss.boundingBox();
+      assert(
+        closeBox.y < 32 && width - closeBox.x - closeBox.width < width * 0.03,
+      );
+      await dismiss.tap();
+      await gallery.waitFor({ state: "hidden" });
+      await btn("Wallpaper · Alpine").tap(labelTap);
       await metrics("Wallpapers");
       assert.deepEqual(await gallery.boundingBox(), {
         x: 0,

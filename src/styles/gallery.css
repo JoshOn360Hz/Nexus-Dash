@@ -1,12 +1,13 @@
-dialog.appearanceGallery {
-  width: 96vw;
-  max-width: 96vw;
-  max-height: 96dvh;
-  padding: clamp(10px, 2.5vh, 28px) 0;
-  border-radius: 1.4rem;
-  background: var(--bg);
+.appearanceRow {
+  width: 100%;
 }
-dialog.appearanceGallery[data-gallery="Wallpaper"][open] {
+.appearanceRow .choice {
+  display: flex;
+  align-items: center;
+}
+dialog.appearanceGallery[open] {
+  padding: clamp(10px, 2.5vh, 28px) 0;
+  background: var(--bg);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   inset: 0;
@@ -18,14 +19,9 @@ dialog.appearanceGallery[data-gallery="Wallpaper"][open] {
   border: 0;
   border-radius: 0;
 }
-.appearanceGallery[data-gallery="Wallpaper"] .galleryCard {
+.appearanceGallery .galleryCard {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
-  flex-basis: min(84vw, max(29vw, 105dvh));
-}
-.preferences .appearanceGallery[data-gallery="Wallpaper"] .galleryCard .preview {
-  height: 100%;
-  min-height: 0;
 }
 .galleryHead {
   display: flex;
@@ -56,7 +52,7 @@ dialog.appearanceGallery[data-gallery="Wallpaper"][open] {
 }
 .galleryCard {
   position: relative;
-  flex: 1 0 min(82vw, max(28vw, min(85vh, 720px)));
+  flex: 1 0 min(84vw, max(29vw, 105dvh));
   scroll-snap-align: start;
   isolation: isolate;
   border-radius: 1rem;
@@ -65,7 +61,8 @@ dialog.appearanceGallery[data-gallery="Wallpaper"][open] {
 }
 .preferences .galleryRail .galleryCard .preview {
   width: 100%;
-  height: clamp(100px, 40vh, 340px);
+  height: 100%;
+  min-height: 0;
   border: 0;
   border-radius: 0;
   aspect-ratio: auto;
