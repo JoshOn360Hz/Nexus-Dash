@@ -47,11 +47,11 @@ try {
       },
       daily: {
         time: daily,
-        temperature_2m_min: daily.map(() => 10),
-        temperature_2m_max: daily.map(() => 21),
+        temperature_2m_min: [10, 7, 8, 5, 4, 1, -1],
+        temperature_2m_max: [21, 15, 13, 10, 11, 9, 6],
         sunset: daily.map((d) => d + "T19:00"),
         sunrise: daily.map((d) => d + "T08:00"),
-        weather_code: daily.map(() => 3),
+        weather_code: [2, 3, 61, 80, 2, 0, 3],
       },
     },
   };
@@ -230,6 +230,21 @@ try {
     await metrics("Home");
     await page.keyboard.press("ArrowLeft");
     await metrics("Weather");
+    const week = page.locator(".week button");
+    assert.equal(await week.count(), 7);
+    assert(
+      await week.evaluateAll((rows) =>
+        rows.every(
+          (row) =>
+            row.scrollWidth <= row.clientWidth + 1 &&
+            row.scrollHeight <= row.clientHeight + 1,
+        ),
+      ),
+      "forecast fits " + width,
+    );
+    await week.last().tap();
+    assert.equal(await week.last().getAttribute("aria-pressed"), "true");
+    await week.first().tap();
     await page.keyboard.press("ArrowRight");
     await tab("Lights");
     await metrics("Lights");

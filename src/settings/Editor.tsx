@@ -1,3 +1,5 @@
+import { TabSettings } from "./TabSettings";
+import { PanelsTopLeft } from "lucide-react";
 import { accentInk } from "../ambient/theme";
 import { useSectionRail } from "./useSectionRail";
 import { DoorbellSettings } from "./DoorbellSettings";
@@ -29,6 +31,7 @@ import { WeatherSettings } from "./WeatherSettings";
 
 const sections = {
   Faces: Palette,
+  Navigation: PanelsTopLeft,
   "Night mode": Moon,
   Weather: CloudSun,
   Timing: Timer,
@@ -66,6 +69,7 @@ function SettingsMenu({
   const labels: Record<keyof typeof sections, string> = {
     Faces:
       c.faces.find((face) => face.id === c.active)?.name || "Clock & widgets",
+    Navigation: "Tab order & tour",
     "Night mode": c.night.enabled ? c.night.start + " – " + c.night.end : "Off",
     Weather:
       (c.location.split(",")[0] || "Weather") +
@@ -104,6 +108,7 @@ function SettingsMenu({
   );
 }
 export function Editor({
+  replay,
   close,
 
   initial,
@@ -117,6 +122,7 @@ export function Editor({
 }: {
   close: () => void;
 
+  replay: () => void;
   initial: Config;
   pending: boolean;
   tab: string;
@@ -181,6 +187,7 @@ export function Editor({
           {page === "Faces" && (
             <FaceSettings {...{ c, set, s, w, online, notify, style, mode }} />
           )}
+          {page === "Navigation" && <TabSettings {...{ c, set, replay }} />}
           {page === "Night mode" && <NightSettings {...{ c, set }} />}
           {page === "Weather" && <WeatherSettings {...{ c, set, notify }} />}
           {page === "Timing" && <TimingSettings {...{ c, set }} />}
@@ -196,7 +203,7 @@ export function Editor({
           {page === "Updates" && <UpdateSettings dirty={pending || invalid} />}
           {page === "Doorbell" && <DoorbellSettings {...{ s, c, set }} />}
           {page === "Backups" && (
-            <BackupSettings {...{ c, set, notify, open }} />
+            <BackupSettings {...{ c, set, notify, open, replay }} />
           )}
         </div>
       )}

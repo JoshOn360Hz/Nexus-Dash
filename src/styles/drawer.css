@@ -108,8 +108,7 @@ dialog .preferences .settingsBody {
     grid-column: 1/-1;
   }
   .settingsBody .catalog,
-  .settingsBody .pluginFields,
-  .settingsBody .backupActions {
+  .settingsBody .pluginFields {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

@@ -65,8 +65,16 @@ export function newFace(template: Face["template"] = "Studio"): Face {
     slots: ["Weather", "Lights", "Security", "Climate"],
   };
 }
+export const defaultTabs = ["Home", "Lights", "Climate", "Security"] as const;
+export type Tab = (typeof defaultTabs)[number];
 export const config = z
   .object({
+    needsSetup: z.boolean().default(false),
+    tabOrder: z
+      .array(z.enum(defaultTabs))
+      .length(defaultTabs.length)
+      .refine((v) => new Set(v).size === defaultTabs.length)
+      .default([...defaultTabs]),
     rooms: z.record(z.string(), z.string().trim().max(50)).default({}),
     colours: z
       .array(z.string().regex(/^#[A-Fa-f0-9]{6}$/))
@@ -111,6 +119,8 @@ export type Config = z.infer<typeof config>;
 export function defaults(): Config {
   let faces = templates.map(newFace);
   return {
+    needsSetup: false,
+    tabOrder: [...defaultTabs],
     rooms: {},
     colours: [],
     hiddenRooms: [],

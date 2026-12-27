@@ -119,7 +119,26 @@
     animation: sectionIn 0.2s ease-out;
   }
 }
-header button[aria-label="Settings"],
+header .row button.updateShortcut:not(.status) {
+  color: var(--a);
+  background: color-mix(in srgb, var(--a) 12%, var(--bg));
+  width: clamp(44px, 2.4rem, 56px);
+  min-width: 44px;
+  height: clamp(44px, 2.4rem, 56px);
+  min-height: 44px;
+  padding: 0;
+  border-radius: 0.85rem;
+}
+.updateShortcut svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .updateShortcut {
+    animation: markIn 0.2s ease-out;
+  }
+}
+
 .rail button {
   position: relative;
 }

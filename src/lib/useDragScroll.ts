@@ -38,7 +38,7 @@ export function useDragScroll() {
         e.button !== 0 ||
         !(e.target instanceof Element) ||
         e.target.closest(
-          "input,textarea,select,video,[role=slider],.wheel,.dimmer,.drawerGrip,footer,[contenteditable]",
+          "input,textarea,select,video,[role=slider],.wheel,.dimmer,.drawerGrip,.tabHandle,footer,[contenteditable]",
         )
       )
         return;

@@ -1,17 +1,14 @@
+import type { Tab } from "../../shared/contracts";
 import { useEffect, useState } from "react";
 import { House, Lightbulb, Thermometer, Cctv } from "lucide-react";
 import type { CSSProperties, PointerEvent } from "react";
 
-const tabs = {
+export const tabs = {
   Home: House,
   Lights: Lightbulb,
   Climate: Thermometer,
   Security: Cctv,
 };
-export const pages = ["Weather", ...Object.keys(tabs)];
-export const rotatingPages = Object.keys(tabs).filter(
-  (name) => name !== "Security",
-);
 type Props = { page: string; go: (name: string) => void };
 
 // Chromium can suppress the next synthesized click after a fast swipe.
@@ -69,31 +66,39 @@ function useDockIdle() {
   }, []);
   return idle;
 }
-export function Navigation({ page, go }: Props) {
-  const hidden = useDockIdle() || page === "Weather";
+export function Navigation({
+  page,
+  go,
+  order,
+  guiding,
+}: Props & { order: Tab[]; guiding: boolean }) {
+  const hidden = (useDockIdle() && !guiding) || page === "Weather";
   const active = page === "Weather" ? "Home" : page;
   const style = {
-    "--tab": Object.keys(tabs).indexOf(page),
-    "--tabs": Object.keys(tabs).length,
+    "--tab": order.indexOf(active as Tab),
+    "--tabs": order.length,
   } as CSSProperties;
   return (
     <footer inert={hidden} aria-hidden={hidden}>
       <nav aria-label="Apps" style={style}>
-        {Object.entries(tabs).map(([name, Icon]) => (
-          <button
-            key={name}
-            aria-label={name}
-            aria-pressed={name === active}
-            onPointerUp={(e) => touchRelease(e, go, name)}
-            onClick={() => go(name)}
-          >
-            <Icon />
-            <span>{name}</span>
-          </button>
-        ))}
+        {order.map((name) => {
+          const Icon = tabs[name];
+          return (
+            <button
+              key={name}
+              aria-label={name}
+              aria-pressed={name === active}
+              onPointerUp={(e) => touchRelease(e, go, name)}
+              onClick={() => go(name)}
+            >
+              <Icon />
+              <span>{name}</span>
+            </button>
+          );
+        })}
       </nav>
       <div className="dots" aria-hidden="true">
-        {pages.map((name) => (
+        {["Weather", ...order].map((name) => (
           <i key={name} className={page === name ? "active" : ""} />
         ))}
       </div>

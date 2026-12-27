@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Download, RotateCcw, Upload } from "lucide-react";
+import { Download, Play, RotateCcw, Upload } from "lucide-react";
 import { config, defaults } from "../../shared/contracts";
 import type { Notify, SettingsProps } from "./settingsTypes";
 
@@ -8,7 +8,12 @@ export function BackupSettings({
   set,
   notify,
   open,
-}: SettingsProps & { notify: Notify; open: (section: string) => void }) {
+  replay,
+}: SettingsProps & {
+  replay: () => void;
+  notify: Notify;
+  open: (section: string) => void;
+}) {
   const [replacement, confirm] = useState<typeof c>();
   if (replacement)
     return (
@@ -33,7 +38,7 @@ export function BackupSettings({
     );
   return (
     <div className="stack">
-      <h2>Display backups</h2>
+      <h2>Backup & restore</h2>
       <p>Export your faces, photos, weather location and schedules.</p>
       <div className="backupActions">
         <button
@@ -75,6 +80,10 @@ export function BackupSettings({
             }}
           />
         </label>
+        <button onClick={replay}>
+          <Play />
+          Replay onboarding
+        </button>
         <button
           onClick={() => {
             confirm(defaults());

@@ -20,7 +20,7 @@ type Status = {
   busy: boolean;
   error?: string;
 };
-export function UpdateBadge({ online }: { online: boolean }) {
+export function useUpdateAvailable(online: boolean) {
   const { data } = useQuery<Status>({
     queryKey: ["updates"],
     queryFn: () => api("updates"),
@@ -28,7 +28,16 @@ export function UpdateBadge({ online }: { online: boolean }) {
     refetchInterval: 60000,
     retry: false,
   });
-  return data?.latest && data.latest !== data.current && !data.busy ? (
+  return !!(
+    online &&
+    data?.enabled &&
+    data.latest &&
+    data.latest !== data.current &&
+    !data.busy
+  );
+}
+export function UpdateBadge({ online }: { online: boolean }) {
+  return useUpdateAvailable(online) ? (
     <span
       className="updateBadge"
       title="Update available"

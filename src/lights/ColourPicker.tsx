@@ -113,7 +113,6 @@ export function ColourPicker({
       onCancel={exit.onCancel}
       className="picker colourPanel"
       aria-label={d ? "Pick colour for " + d.name : "Accent colour"}
-      style={{ "--picked": rgb } as CSSProperties}
     >
       <div>
         <div className="colourBody">

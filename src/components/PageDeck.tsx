@@ -1,7 +1,6 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import { pages } from "./Navigation";
 
-export function usePages(initial: string) {
+export function usePages(initial: string, pages: string[]) {
   const [page, setPage] = useState(initial);
   const [nearby, setNearby] = useState("");
   const [dragging, drag] = useState(false);
@@ -31,11 +30,13 @@ type DeckProps = Pick<
   ReturnType<typeof usePages>,
   "page" | "nearby" | "dragging"
 > & {
+  pages: string[];
   background: string;
   children: (name: string, active: boolean) => ReactNode;
 };
 
 export function PageDeck({
+  pages,
   page,
   nearby,
   dragging,

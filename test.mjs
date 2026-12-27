@@ -408,3 +408,25 @@ test("Homebridge AC ignores a brief power echo and waits for stable readings", a
   read(true);
   assert.deepEqual(state.pending, []);
 });
+
+test("New displays start setup and old displays retain their defaults", async () => {
+  const { createStore } = await import("./server/store.ts");
+  const db = createStore(":memory:");
+  assert.equal(db.display("new").needsSetup, true);
+  const { tabOrder, needsSetup, ...old } = defaults();
+  db.put("dold", old);
+  const migrated = config.parse(db.display("old"));
+  assert.equal(migrated.needsSetup, false);
+  assert.deepEqual(migrated.tabOrder, [
+    "Home",
+    "Lights",
+    "Climate",
+    "Security",
+  ]);
+  assert(
+    !config.safeParse({
+      ...old,
+      tabOrder: ["Home", "Lights", "Climate", "Climate"],
+    }).success,
+  );
+});

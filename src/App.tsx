@@ -1,8 +1,10 @@
+import { SetupGuide } from "./onboarding/SetupGuide";
 import { useAutosave } from "./settings/useAutosave";
 import { useDrawer } from "./settings/useDrawer";
 import { usePages, PageDeck } from "./components/PageDeck";
 import { DoorbellPopup, useDoorbell } from "./security/DoorbellPopup";
-import { UpdateBadge } from "./settings/UpdateSettings";
+import { ArrowDownToLine } from "lucide-react";
+import { useUpdateAvailable } from "./settings/UpdateSettings";
 import { useClimateCommands } from "./climate/useClimateCommands";
 import { useQuery } from "@tanstack/react-query";
 
@@ -12,7 +14,7 @@ import type { WeatherState } from "../shared/weather";
 import { FaceView } from "./ambient/FaceView";
 import { accentInk, backdrop, theme } from "./ambient/theme";
 import { Climate } from "./climate/Climate";
-import { Navigation, pages, rotatingPages } from "./components/Navigation";
+import { Navigation } from "./components/Navigation";
 import { UnlockForm } from "./components/UnlockForm";
 import { api } from "./lib/api";
 import { useConnection } from "./lib/useConnection";
@@ -36,9 +38,6 @@ function cached() {
   }
 }
 export function App() {
-  const { page, nearby, dragging, show, preview } = usePages(
-    setupProtect ? "Security" : "Home",
-  );
   let [saved, set] = useState(cached),
     [modal, open] = useState(setupProtect ? "Protect" : ""),
     [msg, notify] = useState(""),
@@ -53,6 +52,7 @@ export function App() {
 
     unlock,
   } = useConnection(path, apply);
+  const updateAvailable = useUpdateAvailable(online);
   const { draft, change, saveColours } = useAutosave(
     path,
     !!modal,
@@ -60,6 +60,22 @@ export function App() {
     notify,
   );
   const c = draft ?? saved;
+  const pages = ["Weather", ...c.tabOrder];
+  const rotatingPages: string[] = c.tabOrder.filter(
+    (name) => name !== "Security",
+  );
+  const { page, nearby, dragging, show, preview } = usePages(
+    setupProtect ? "Security" : "Home",
+    pages,
+  );
+  const [guide, setGuide] = useState(false);
+  const started = useRef(setupProtect);
+  useEffect(() => {
+    if (online && !locked && !started.current) {
+      started.current = true;
+      if (c.needsSetup) setGuide(true);
+    }
+  }, [online, locked, c.needsSetup]);
   let current =
     c.faces.find((x) => x.id === (scheduled || c.active)) || c.faces[0];
   let f = afterDark(c.night, t.toTimeString().slice(0, 5))
@@ -71,7 +87,7 @@ export function App() {
   let weather = useQuery({
     queryKey: ["weather", c.location, c.lat, c.lon, c.fahrenheit],
     queryFn: () => api("weather?display=" + encodeURIComponent(id)),
-    enabled: online,
+    enabled: online && !draft,
     refetchInterval: 900000,
     retry: 1,
   });
@@ -130,6 +146,7 @@ export function App() {
       if (
         document.querySelector("dialog.picker[open],dialog.bellPopup[open]") ||
         locked ||
+        guide ||
         modal ||
         (e.target as HTMLElement).closest("[role=slider]") ||
         /INPUT|SELECT/.test((e.target as HTMLElement).tagName)
@@ -143,6 +160,7 @@ export function App() {
       if (
         document.querySelector("dialog.picker[open],dialog.bellPopup[open]") ||
         locked ||
+        guide ||
         modal ||
         page === "Security" ||
         dragging ||
@@ -170,10 +188,10 @@ export function App() {
       window.removeEventListener("keydown", key);
       window.removeEventListener("pointerdown", touch);
     };
-  }, [c, page, modal, locked, night, dragging]);
+  }, [c, page, modal, locked, night, dragging, guide]);
   const gestures = useGestures(
     page === "Home",
-    !!modal || locked || !!bell.camera,
+    guide || !!modal || locked || !!bell.camera,
     step,
     open,
     preview,
@@ -198,9 +216,8 @@ export function App() {
         onClick={() => open("Settings")}
       >
         <i />
-        <UpdateBadge online={online} />
       </button>
-      <PageDeck {...{ page, nearby, dragging }} background={backdrop(f)}>
+      <PageDeck {...{ pages, page, nearby, dragging }} background={backdrop(f)}>
         {(page, active) => {
           const ambient = page === "Home";
           return (
@@ -215,6 +232,15 @@ export function App() {
                     <i className={online ? "live" : ""} />
                     {online ? "Connected" : "Offline · Retry"}
                   </button>
+                  {updateAvailable && (
+                    <button
+                      className="updateShortcut"
+                      aria-label="Update available"
+                      onClick={() => open("Updates")}
+                    >
+                      <ArrowDownToLine />
+                    </button>
+                  )}
                 </div>
               </header>
               <div
@@ -288,7 +314,7 @@ export function App() {
           dismiss={bell.dismiss}
         />
       )}
-      <Navigation page={page} go={go} />
+      <Navigation page={page} go={go} order={c.tabOrder} guiding={guide} />
       <dialog
         aria-label={locked ? "Unlock" : "Settings"}
         ref={dialog}
@@ -302,6 +328,10 @@ export function App() {
         ) : (
           modal && (
             <Editor
+              replay={() => {
+                go("Home");
+                setGuide(true);
+              }}
               close={dismissSettings}
               initial={c}
               pending={!!draft}
@@ -312,6 +342,18 @@ export function App() {
         )}
         {msg && (modal || locked) && <output>{msg}</output>}
       </dialog>
+      {guide && !locked && (
+        <SetupGuide
+          c={c}
+          save={save}
+          go={go}
+          finish={() => {
+            if (c.needsSetup) save({ ...c, needsSetup: false });
+            go("Home");
+            setGuide(false);
+          }}
+        />
+      )}
       {msg && !modal && !locked && <output>{msg}</output>}
     </main>
   );

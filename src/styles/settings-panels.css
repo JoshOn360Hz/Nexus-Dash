@@ -28,15 +28,6 @@ main .settingsPull {
   opacity: 1;
   transform: translateY(3px);
 }
-.settingsPull .updateBadge {
-  position: absolute;
-  right: 5%;
-  top: 17px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--plot);
-}
 .nightSchedule {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

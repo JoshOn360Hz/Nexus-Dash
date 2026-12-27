@@ -16,7 +16,7 @@ export function createStore(filename: string) {
     return data;
   }
   const display = (id: string): Config =>
-    get("d" + id) || put("d" + id, defaults());
+    get("d" + id) || put("d" + id, { ...defaults(), needsSetup: true });
   return {
     get,
     put,

@@ -1,12 +1,5 @@
 .picker.colourPanel {
   width: min(95vw, 1000px);
-  background:
-    radial-gradient(
-      circle at 18% 48%,
-      color-mix(in srgb, var(--picked) 10%, transparent),
-      transparent 48%
-    ),
-    #171b24;
   max-height: 96dvh;
 }
 .colourPanel > div {
@@ -30,10 +23,14 @@
 .colourPanel .wheel {
   width: min(100%, 68vh);
   justify-self: center;
-  box-shadow:
-    0 0 0 7px #ffffff09,
-    0 0 0 8px #ffffff18,
-    0 10px 36px #070a1566;
+  box-shadow: none;
+}
+.colourPanel .wheel:focus-visible {
+  outline: none;
+}
+.colourPanel .wheel:focus-visible i {
+  outline: 2px solid var(--a);
+  outline-offset: 3px;
 }
 .colourPanel .wheel i {
   width: clamp(28px, 5vh, 42px);
@@ -88,8 +85,6 @@
 .colourPanel .applyTone {
   margin: 0;
   min-height: clamp(52px, 8vh, 68px);
-  background: color-mix(in srgb, var(--picked) 40%, white);
-  color: #10131b;
 }
 @media (max-height: 650px) {
   .colourPanel .colourMenu {

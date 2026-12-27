@@ -1,0 +1,308 @@
+dialog.setupGuide[open] {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #f6f8ff;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  touch-action: pan-y;
+}
+dialog.setupGuide::backdrop {
+  background: #060b1640;
+  backdrop-filter: none;
+}
+dialog.setupGuide[data-intro="true"] {
+  background:
+    linear-gradient(90deg, #0c1322f5 5%, #111829ce 45%, #12142338),
+    url(/alpine.svg) center/cover;
+}
+.setupGuide button.guideRing {
+  position: absolute;
+  padding: 0;
+  border: none;
+  background: transparent;
+  min-width: 0;
+  min-height: 0;
+  transition: none;
+
+  border-radius: 1.35rem;
+  box-shadow:
+    0 0 0 3px var(--a),
+    0 0 0 200vmax #05081293;
+}
+.guideCard {
+  position: relative;
+  width: min(33rem, 92vw);
+  max-height: 94dvh;
+  overflow: auto;
+  padding: clamp(16px, 4vh, 42px);
+  display: grid;
+  gap: clamp(14px, 4vh, 36px);
+  border: 1px solid #ffffff20;
+  border-radius: 1.5rem;
+  background: #171c27;
+  box-shadow: 0 12px 55px #0004;
+}
+.setupGuide[data-intro="true"] .guideCard {
+  width: min(86vw, 62rem);
+  background: #121825ed;
+  grid-template-columns: 1.25fr 1fr;
+  align-items: center;
+}
+.guideCard:has(.guidePlace) .guideActions {
+  grid-column: 1/-1;
+}
+.guideEyebrow,
+.guideActions,
+.guideUnits,
+.tabTools,
+.orderTile > div {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.guideEyebrow {
+  color: var(--a);
+  font-weight: 600;
+  font-size: 0.96rem;
+}
+.guideCopy h2 {
+  margin: 0.35em 0;
+  font-size: clamp(24px, 5vh, 44px);
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+.setupGuide[data-intro="true"] .guideCopy h2 {
+  font-size: clamp(30px, 7vh, 60px);
+}
+.guideCopy p {
+  margin: 0;
+  line-height: 1.45;
+  color: #c2ccdd;
+  text-wrap: pretty;
+}
+.guideActions {
+  justify-content: flex-end;
+}
+.guideActions .guideSkip {
+  background: transparent;
+  color: #c2ccdd;
+  padding-inline: 0.6em;
+}
+.guideActions .primary {
+  padding-inline: 1.3rem;
+}
+.guidePlace,
+.guideResults {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
+.guidePlace > .findPlace,
+.guideResults button {
+  justify-content: start;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.guidePlace > .findPlace {
+  background: #090e19;
+  border: 1px solid #ffffff30;
+}
+.guidePlace svg {
+  flex: none;
+  color: var(--a);
+}
+.guideResults {
+  max-height: 26vh;
+  overflow-y: auto;
+}
+.guideUnits button {
+  flex: 1;
+}
+.setupGuide[data-intro="false"][data-side="top"] .guideCard {
+  align-self: start;
+  margin-top: 5vh;
+}
+.setupGuide[data-intro="false"][data-side="bottom"] .guideCard {
+  align-self: end;
+  margin-bottom: 5vh;
+}
+.setupGuide[data-intro="false"][data-side="left"] .guideCard {
+  justify-self: start;
+  margin-left: 6vw;
+  width: min(34rem, 46vw);
+}
+.setupGuide[data-intro="false"][data-side="right"] .guideCard {
+  justify-self: end;
+  margin-right: 6vw;
+  width: min(34rem, 46vw);
+}
+.tabSettings {
+  display: grid;
+  align-content: center;
+  gap: clamp(12px, 4vh, 40px);
+  min-height: min(100%, 26rem);
+  max-width: 76rem;
+  margin: auto;
+}
+.tabTools {
+  flex-wrap: wrap;
+}
+.tabTools h2 {
+  margin-right: auto;
+}
+.orderRow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1vw;
+}
+.orderTile {
+  display: grid;
+  gap: 1vh;
+  border: 1px solid var(--line);
+  border-radius: 1.2rem;
+  background: var(--surface);
+  padding: 0.65rem;
+}
+.orderTile[data-over="true"] {
+  background: color-mix(in srgb, var(--a) 16%, var(--surface));
+  border-color: var(--a);
+}
+.orderTile[data-drag="true"] {
+  opacity: 0.7;
+}
+.orderTile .tabHandle {
+  cursor: grab;
+  touch-action: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.5vh;
+  min-height: clamp(76px, 28vh, 240px);
+}
+.tabHandle svg {
+  color: var(--a);
+  width: 1.8rem;
+  height: 1.8rem;
+}
+.tabHandle svg:first-child {
+  color: var(--muted);
+  height: 1rem;
+}
+.orderTile button {
+  flex: 1;
+  padding: 0.3rem;
+}
+@media (max-height: 420px) and (min-width: 760px) {
+  .guideCard {
+    padding: 14px 20px;
+    gap: 12px;
+  }
+  .guideActions button,
+  .guidePlace button {
+    min-height: 44px;
+    padding-block: 0.4rem;
+  }
+  .guideCopy h2 {
+    margin: 0.2em 0;
+  }
+  .guideCopy p {
+    font-size: 0.94rem;
+  }
+  .tabSettings {
+    gap: 8px;
+  }
+  .orderTile {
+    padding: 6px;
+  }
+  .orderTile .tabHandle {
+    gap: 3px;
+  }
+  .tabTools button,
+  .orderTile button {
+    min-height: 44px;
+    padding-block: 0.25rem;
+  }
+}
+@media (max-width: 760px) {
+  .setupGuide[data-intro] .guideCard {
+    grid-template-columns: 1fr;
+    width: 92vw;
+    max-height: 75dvh;
+  }
+  .setupGuide[data-intro="false"][data-side] .guideCard {
+    width: 92vw;
+    margin: 0;
+    place-self: end center;
+    margin-bottom: 3vh;
+  }
+  .setupGuide[data-intro="false"][data-side="top"] .guideCard {
+    align-self: start;
+    margin-top: 5vh;
+  }
+  .guideActions {
+    flex-wrap: wrap;
+  }
+  .orderRow {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.65rem;
+  }
+  .tabTools h2 {
+    width: 100%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guideCard {
+    animation: liftIn 0.21s ease-out;
+  }
+  .orderTile {
+    transition:
+      background-color 0.18s,
+      border-color 0.18s,
+      opacity 0.15s;
+  }
+}
+
+.setupGuide .guideRing[hidden] {
+  display: none;
+}
+.setupGuide[data-welcome="true"] .guideCard {
+  justify-self: start;
+  margin-left: 7vw;
+  display: grid;
+  grid-template-columns: 1fr;
+  max-width: 39rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+.setupGuide[data-welcome="true"] .guideActions {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+}
+.setupGuide[data-welcome="true"] .guideCopy h2 {
+  font-size: clamp(38px, 5vw, 86px);
+  letter-spacing: -0.05em;
+  line-height: 1.08;
+}
+.setupGuide[data-welcome="true"] .guideCopy p {
+  max-width: 32em;
+  font-size: 1.1em;
+  color: #f3f5fc;
+}
+@media (max-width: 760px) {
+  .setupGuide[data-welcome="true"] .guideCard {
+    margin: 0;
+    place-self: center;
+    padding: 1rem;
+  }
+}

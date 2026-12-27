@@ -45,6 +45,7 @@ try {
   await page.goto("http://127.0.0.1:4317/");
   const button = (name) =>
     page.getByRole("button", { name, exact: true }).first();
+  assert.equal(await page.locator(".updateShortcut").count(), 0);
   await button("Settings").tap();
   await button("Updates").tap();
   await button("Check now").tap();
@@ -59,6 +60,9 @@ try {
   assert.equal(columns[0], columns[1]);
   assert.equal(await page.getByText(/Checks main|Last checked/).count(), 0);
   await button("Cancel").tap();
+  await button("Back to dashboard").tap();
+  await button("Update available").tap();
+  await button("Install update").waitFor();
   assert.deepEqual(actions, ["check"]);
   for (const [width, height] of [
     [2560, 720],
@@ -77,6 +81,7 @@ try {
   await page.getByText("Building", { exact: true }).waitFor();
   assert.deepEqual(actions, ["check", latest]);
   assert(await button("Check now").isDisabled());
+  assert.equal(await page.locator(".updateShortcut").count(), 0);
   console.log(
     "Update checks, review, cancellation, pinned install and progress passed",
   );
