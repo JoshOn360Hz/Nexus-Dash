@@ -1,3 +1,4 @@
+import { useDialogExit } from "../lib/useDialogExit";
 import {
   ArrowBigUp,
   Check,
@@ -24,6 +25,7 @@ export function LocationKeyboard({
   cancel: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const exit = useDialogExit(dialog, cancel);
   const input = useRef<HTMLInputElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const maxLength = field === "Room name" ? 50 : 80;
@@ -92,11 +94,7 @@ export function LocationKeyboard({
       ref={dialog}
       className="locationKeyboard"
       aria-label={field + " keyboard"}
-      onCancel={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        cancel();
-      }}
+      onCancel={exit.onCancel}
     >
       <form
         onSubmit={(e) => {
@@ -122,7 +120,11 @@ export function LocationKeyboard({
           <button type="button" aria-label="Backspace" onClick={() => edit("")}>
             <Delete />
           </button>
-          <button type="button" aria-label="Cancel keyboard" onClick={cancel}>
+          <button
+            type="button"
+            aria-label="Cancel keyboard"
+            onClick={exit.dismiss}
+          >
             <X />
           </button>
         </div>

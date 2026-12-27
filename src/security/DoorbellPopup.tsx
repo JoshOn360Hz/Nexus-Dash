@@ -1,3 +1,4 @@
+import { useDialogExit } from "../lib/useDialogExit";
 import { useEffect, useRef, useState } from "react";
 import {
   BellRing,
@@ -78,6 +79,7 @@ export function DoorbellPopup({
   dismiss: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const exit = useDialogExit(ref, dismiss);
   const [mute, setMute] = useState(true),
     [large, expand] = useState(false);
   useEffect(() => {
@@ -89,7 +91,7 @@ export function DoorbellPopup({
     <dialog
       ref={ref}
       className={"bellPopup" + (large ? " expanded" : "")}
-      onCancel={dismiss}
+      onCancel={exit.onCancel}
       aria-label="Doorbell"
       onPointerDown={(e) => e.stopPropagation()}
       onPointerUp={(e) => e.stopPropagation()}
@@ -115,7 +117,7 @@ export function DoorbellPopup({
         <button
           className="primary"
           aria-label="Dismiss doorbell"
-          onClick={dismiss}
+          onClick={exit.dismiss}
         >
           <X />
         </button>

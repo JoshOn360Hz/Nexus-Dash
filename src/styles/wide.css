@@ -296,23 +296,47 @@ dialog:has(> .preferences)::backdrop {
   .weatherDesk .week {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(4, 1fr);
-    gap: 2px;
-    padding: 0.5rem;
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    gap: clamp(4px, 1.6vh, 9px);
+    padding: clamp(6px, 2vh, 12px);
   }
   .week button:first-of-type {
     grid-column: 1/-1;
+    grid-template-columns: 1fr 1.5em 2.35em minmax(20px, 1.8fr) 2.35em;
   }
-  .week button {
-    height: 100%;
-    padding: 0 0.4rem;
-    gap: 0.35rem;
+  .weatherDesk .week button {
+    min-height: 0;
+    display: grid;
+    gap: 0 0.4em;
+    padding: 0 0.65em;
+    font-size: clamp(13px, 1.02vw, 19px);
   }
-  .week button:not(:first-of-type) {
-    grid-template-columns: 1fr auto auto auto;
+  .weatherDesk .week button:not(:first-of-type) {
+    grid-template-columns: 1.6em minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    align-content: center;
+    row-gap: 0.12em;
   }
-  .week button:not(:first-of-type) b {
-    display: none;
+  .week button:not(:first-of-type) svg {
+    grid-area: 1/1/3/2;
+  }
+  .week button:not(:first-of-type) span {
+    grid-area: 1/2/2/4;
+  }
+  .week button:not(:first-of-type) small {
+    grid-area: 2/2;
+    text-align: left;
+  }
+  .week button:not(:first-of-type) strong {
+    grid-area: 2/3;
+  }
+  .weatherDesk .week button:not(:first-of-type) b {
+    grid-area: 2/2/3/4;
+    margin-inline: 2.25em;
+    height: 4px;
+  }
+  .weatherDesk .week b {
+    display: block;
   }
   .picker.colourPanel > div {
     position: relative;
@@ -528,27 +552,6 @@ dialog:has(> .preferences)::backdrop {
   }
   .preferences .nightSchedule .time {
     gap: 4px;
-  }
-}
-
-@media (min-width: 960px) and (max-width: 1450px) and (min-aspect-ratio: 5/2) and (max-height: 480px) {
-  .week button:not(:first-of-type) {
-    display: grid;
-    grid-template-columns: auto 1fr auto;
-    grid-template-rows: auto auto;
-    gap: 0 0.35em;
-    align-content: center;
-    padding: 0 0.5em;
-  }
-  .week button:not(:first-of-type) span {
-    grid-column: 1/3;
-  }
-  .week button:not(:first-of-type) svg {
-    grid-column: 3;
-    grid-row: 1/3;
-  }
-  .week button:not(:first-of-type) :is(small, strong) {
-    text-align: left;
   }
 }
 

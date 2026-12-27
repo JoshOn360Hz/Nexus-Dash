@@ -38,7 +38,11 @@ export function CameraCarousel({
     const card = el.querySelector<HTMLElement>(".activeCamera")!;
     el.scrollTo({
       left: card.offsetLeft - (el.clientWidth - card.offsetWidth) / 2,
-      behavior: el.scrollLeft || el.dataset.ready ? "smooth" : "instant",
+      behavior:
+        (el.scrollLeft || el.dataset.ready) &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "smooth"
+          : "instant",
     });
     el.dataset.ready = "true";
   }, [current, selected, rows.length]);

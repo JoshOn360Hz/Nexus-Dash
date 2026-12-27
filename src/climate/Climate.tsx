@@ -152,13 +152,13 @@ export function Climate({
         )}
       </div>
       {!c[field] && (
-        <div className="setpoint">
+        <div key={"dial-" + d.id} className="setpoint">
           <Fan />
           <h2>{d.name}</h2>
         </div>
       )}
       {c[field] && (
-        <div className="setpoint">
+        <div key={"dial-" + d.id} className="setpoint">
           {auto && (
             <div className="segments">
               <button aria-pressed={!autoHeat} onClick={() => heat(false)}>
@@ -178,7 +178,12 @@ export function Climate({
           />
         </div>
       )}
-      <fieldset disabled={disabled} className="climateModes" aria-busy={busy}>
+      <fieldset
+        key={"controls-" + d.id}
+        disabled={disabled}
+        className="climateModes"
+        aria-busy={busy}
+      >
         <div className="unitPower">
           <h2>
             <span>{d.name}</span>

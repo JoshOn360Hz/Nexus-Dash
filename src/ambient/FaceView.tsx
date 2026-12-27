@@ -8,6 +8,7 @@ export function FaceView(props: WidgetProps) {
     slots = f.slots.slice(0, n).filter((x) => x !== "None");
   return (
     <section
+      key={f.id + ":" + f.template}
       className={"face " + f.template + " " + (!slots.length ? f.position : "")}
     >
       <Clock f={f} />

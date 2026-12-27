@@ -19,10 +19,6 @@
     min-height: 48px;
   }
 }
-.screen .climateDesk button,
-.screen .climateDesk button:active {
-  transition: none;
-}
 .stateButton {
   display: inline-flex;
   align-items: center;

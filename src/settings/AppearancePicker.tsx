@@ -1,3 +1,4 @@
+import { useDialogExit } from "../lib/useDialogExit";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Check, ChevronDown, Image, Palette, X } from "lucide-react";
 import { backgrounds, themes, type Face } from "../../shared/contracts";
@@ -47,6 +48,7 @@ function Gallery({
   close,
 }: Props & { panel: Panel; close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const exit = useDialogExit(dialog, close);
   const { rail, indicator } = useSectionRail(false);
   const options =
     panel === "Theme"
@@ -73,15 +75,11 @@ function Gallery({
       className="appearanceGallery"
       ref={dialog}
       aria-label={panel}
-      onCancel={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        close();
-      }}
+      onCancel={exit.onCancel}
     >
       <div className="galleryHead">
         <h2>{panel}</h2>
-        <button aria-label="Dismiss" onClick={close}>
+        <button aria-label="Dismiss" onClick={exit.dismiss}>
           <X />
         </button>
       </div>

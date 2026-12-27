@@ -1,3 +1,4 @@
+import { useDialogExit } from "../lib/useDialogExit";
 import { Check, Plus, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Action, Device } from "../../shared/contracts";
@@ -30,6 +31,7 @@ export function ColourPicker({
     }
 )) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const exit = useDialogExit(dialog, close);
   const initial = accent ? parseHex(accent) : undefined;
   const level = d ? Number(d.state.Brightness ?? 0) : 100,
     h = initial?.h ?? Number(d?.state.Hue ?? 0),
@@ -108,7 +110,7 @@ export function ColourPicker({
     <dialog
       ref={dialog}
       onClose={close}
-      onCancel={(e) => e.stopPropagation()}
+      onCancel={exit.onCancel}
       className="picker colourPanel"
       aria-label={d ? "Pick colour for " + d.name : "Accent colour"}
       style={{ "--picked": rgb } as CSSProperties}
@@ -218,10 +220,7 @@ export function ColourPicker({
               {saveError && <small>Could not save colour. Try again.</small>}
             </div>
             <div className="colourActions">
-              <button
-                aria-label="Cancel colour"
-                onClick={() => dialog.current?.close()}
-              >
+              <button aria-label="Cancel colour" onClick={exit.dismiss}>
                 <X />
               </button>
               <button

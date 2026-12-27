@@ -1,0 +1,191 @@
+:root {
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --press: 110ms;
+  --reveal: 220ms;
+}
+
+/* Keep the tab marker on its own layer so the labels stay still. */
+.editor [data-panel] > .segments {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 4px;
+  gap: 0;
+}
+.editor [data-panel] > .segments::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / 3);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--a) 16%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--a) 28%, transparent);
+  transform: translateX(var(--position, 0));
+}
+.editor [data-panel="Widgets"] {
+  --position: 100%;
+}
+.editor [data-panel="Manage"] {
+  --position: 200%;
+}
+.editor [data-panel] > .segments button[aria-pressed] {
+  background: transparent;
+  box-shadow: none;
+  min-width: 0;
+}
+.editor [data-panel] > .segments button[aria-pressed="true"] {
+  color: var(--a);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes liftIn {
+    from {
+      opacity: 0;
+      translate: 0 7px;
+    }
+  }
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes markIn {
+    from {
+      opacity: 0;
+      scale: 0.65;
+    }
+  }
+  @keyframes drawForecast {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes modalIn {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+      scale: 0.985;
+    }
+  }
+
+  .editor [data-panel] > .segments::before {
+    transition:
+      transform 0.26s var(--ease-out),
+      background-color 0.18s,
+      border-color 0.18s;
+  }
+  .preferences .settingsBody button:not(.sectionCards button),
+  dialog .choices button,
+  .drawerActions button,
+  .galleryHead button,
+  .bellBar button {
+    transition:
+      scale var(--press) var(--ease-out),
+      color 0.16s,
+      background-color 0.18s,
+      border-color 0.18s,
+      opacity 0.16s;
+  }
+  dialog
+    button:enabled:active:not(
+      .drawerGrip,
+      .sectionCards button,
+      .galleryCard > button
+    ) {
+    scale: 0.965;
+  }
+  .preferences input {
+    transition:
+      border-color 0.18s,
+      box-shadow 0.18s;
+  }
+  .drawerGrip span {
+    transition:
+      background-color 0.18s,
+      scale 0.2s var(--ease-out);
+  }
+  .drawerGrip:active span {
+    scale: 1.12 1;
+  }
+  .editor [data-panel] > :not(.segments, dialog),
+  .pluginResult,
+  .updateActions,
+  .drawerActions,
+  .deviceTile,
+  .lamp,
+  .savedColours button,
+  output,
+  .settingsBody .feedback:not(:empty) {
+    animation: liftIn var(--reveal) var(--ease-out);
+  }
+  .preview,
+  .pagePane[data-name="Home"] .face,
+  .climateDesk .setpoint,
+  .climateModes,
+  .activeCamera .watchMain,
+  .activeCamera .watchTitle button,
+  .watchMain .feed video,
+  .feed small {
+    animation: fadeIn var(--reveal) ease-out;
+  }
+  .lamp,
+  .deviceTile,
+  .cameraCard,
+  .feed img,
+  .stateButton strong,
+  .bulb,
+  .pluginState,
+  .visibility,
+  .swatchButton svg {
+    transition:
+      background-color 0.2s,
+      border-color 0.2s,
+      color 0.18s,
+      opacity 0.18s;
+  }
+  .screen button[aria-pressed],
+  .widget {
+    transition:
+      transform 0.15s var(--ease-out),
+      background-color 0.18s,
+      border-color 0.18s,
+      color 0.18s;
+  }
+  button[aria-pressed="true"] > .lucide-check,
+  .stateButton[aria-pressed="true"] strong {
+    animation: markIn 0.18s var(--ease-out);
+  }
+  .curve path[pathLength] {
+    stroke-dasharray: 1;
+    animation: drawForecast 0.56s var(--ease-out);
+  }
+  dialog[open]:is(.picker, .phoneSetup, .bellPopup) {
+    animation: modalIn var(--reveal) var(--ease-out);
+  }
+  dialog[open]:not(:has(> .preferences))::backdrop {
+    animation: fadeIn 0.16s ease-out;
+  }
+  dialog.bellPopup[open] {
+    transition:
+      width 0.24s var(--ease-out),
+      height 0.24s var(--ease-out),
+      border-radius 0.24s;
+  }
+  /* Persistent native pickers can leave the top layer after their fade. */
+  @supports (transition-behavior: allow-discrete) {
+    dialog.picker:not(.colourPanel) {
+      transition:
+        opacity 0.14s,
+        translate 0.14s,
+        display 0.14s allow-discrete,
+        overlay 0.14s allow-discrete;
+    }
+    dialog.picker:not(.colourPanel, [open]) {
+      opacity: 0;
+      translate: 0 8px;
+      pointer-events: none;
+    }
+  }
+}

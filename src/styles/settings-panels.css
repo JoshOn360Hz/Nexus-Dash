@@ -304,13 +304,12 @@ main .settingsPull {
 @media (prefers-reduced-motion: no-preference) {
   .unitChoice:before,
   .nightTimeline i {
-    transition: all 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+    transition: transform .28s var(--ease-out), left .28s var(--ease-out), width .28s var(--ease-out);
   }
   .unitChoice button[aria-pressed] {
     transition: color 0.2s;
   }
-  .preferences .settingsBody,
-  .drawerActions {
+  .preferences .settingsBody {
     animation: sectionIn 0.27s cubic-bezier(0.2, 0.8, 0.2, 1);
   }
   .sectionCards:not([hidden]) {

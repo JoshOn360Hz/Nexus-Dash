@@ -264,6 +264,21 @@
   max-width: 850px;
   max-height: 96dvh;
 }
+.phoneSetup .phoneClose {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+.phoneSetup h2 {
+  padding-right: 56px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
 .phoneSetup > svg {
   width: min(73dvh, 32vw, 280px);
   height: auto;
@@ -285,6 +300,6 @@
     flex-direction: column;
   }
   .phoneSetup > svg {
-    width: min(65vw, 32dvh);
+    width: min(65vw, 32dvh, calc(100% - 112px));
   }
 }

@@ -198,17 +198,33 @@
 .weatherDesk .week {
   padding: min(5cqh, 1.6cqw) 1cqw min(3cqh, 1cqw);
 }
+.weatherDesk .week {
+  gap: clamp(4px, 0.9vh, 10px);
+}
 .week button {
+  font-variant-numeric: tabular-nums;
+  border: 1px solid transparent;
   display: grid;
   grid-template-columns: 6em 1.6em 2.3em 1fr 2.4em;
   text-align: left;
   gap: 0.7em;
   border-radius: 12px;
-  background: none;
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
   padding: 0 0.8em;
   flex: 1;
   min-height: 48px;
   font-size: 1em;
+}
+.weatherDesk .week button[aria-pressed="true"] {
+  border-color: color-mix(in srgb, var(--plot) 48%, transparent);
+  background: color-mix(in srgb, var(--plot) 13%, transparent);
+}
+.week button span,
+.week button strong {
+  font-weight: 600;
+}
+.week button svg {
+  color: var(--plot);
 }
 .week button[aria-pressed="true"],
 .choices button[aria-pressed="true"] {
@@ -225,6 +241,7 @@
   height: 1.3em;
 }
 .week b {
+  overflow: hidden;
   display: block;
   position: relative;
   border-radius: 8px;
@@ -234,7 +251,8 @@
 .week i {
   position: absolute;
   top: 0;
-  min-width: 5px;
+  min-width: 4px;
+  border-radius: inherit;
   height: 100%;
   background: linear-gradient(90deg, #94c5ee, #f9c28d);
 }

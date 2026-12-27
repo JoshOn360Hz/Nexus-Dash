@@ -3,6 +3,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import {
   ArrowDownToLine,
   CircleCheck,
+  History,
   RefreshCw,
   LoaderCircle,
   AlertCircle,
@@ -94,67 +95,95 @@ export function UpdateSettings({ dirty }: { dirty: boolean }) {
     command.mutate(action);
   }
   return (
-    <section className="stack updatePanel">
-      <div className="updateHeading" role="status">
-        <Icon className={busy ? "syncSpinner" : ""} />
-        <h2>{title}</h2>
-      </div>
-      <dl className="updateVersions">
-        <dt>Installed</dt>
-        <dd>
-          <code>{info.current.slice(0, 8)}</code>
-        </dd>
-        {info.latest && (
-          <>
-            <dt>Latest</dt>
-            <dd>
-              <code>{info.latest.slice(0, 8)}</code>
-            </dd>
-          </>
-        )}
-      </dl>
-      {available && info.notes && (
-        <div className="updateNotes">
-          <strong>Recent changes</strong>
-          <p>{info.notes}</p>
+    <section className="updatePanel">
+      <div className="updateSummary">
+        <div className="updateHeading" role="status">
+          <span>
+            <Icon className={busy ? "syncSpinner" : ""} />
+          </span>
+          <h2>{title}</h2>
         </div>
-      )}
-      {info.error && !busy && <p role="alert">{info.error}</p>}
-      {(command.isError || query.isError) && (
-        <p role="alert">
-          {info.phase === "Restarting"
-            ? "Reconnecting…"
-            : "Could not contact the updater. Check the Pi service."}
-        </p>
-      )}
-      {dirty && available && <p>Waiting for settings to be saved.</p>}
-      {confirming && (
-        <p>
-          The dashboard will restart and reload when ready. Keep the Pi powered
-          on.
-        </p>
-      )}
-      <div className="updateActions">
-        {confirming ? (
-          <button onClick={() => setReview("")}>Cancel</button>
+        <dl className="updateVersions">
+          <dt>Installed</dt>
+          <dd>
+            <code>{info.current.slice(0, 8)}</code>
+          </dd>
+          {info.latest && (
+            <>
+              <dt>Latest</dt>
+              <dd>
+                <code>{info.latest.slice(0, 8)}</code>
+              </dd>
+            </>
+          )}
+        </dl>
+      </div>
+      <div className="updateNotes">
+        <h3>
+          <History />
+          {available ? "Recent changes" : "Update status"}
+        </h3>
+        {available && info.notes?.trim() ? (
+          <ul>
+            {info.notes
+              .trim()
+              .split(/\r?\n/)
+              .filter(Boolean)
+              .map((line, i) => (
+                <li key={i}>{line}</li>
+              ))}
+          </ul>
         ) : (
-          <button disabled={busy} onClick={() => start("check")}>
-            <RefreshCw />
-            Check now
-          </button>
+          <p>
+            {busy
+              ? info.phase
+              : available
+                ? "No release notes provided."
+                : info.error
+                  ? "Check the connection and try again."
+                  : info.checked
+                    ? "You’re running the latest version."
+                    : "Check for updates to compare versions."}
+          </p>
         )}
-        {info.latest && available && (
-          <button
-            className="primary"
-            disabled={busy || dirty}
-            onClick={() =>
-              confirming ? start(info.latest!) : setReview(info.latest!)
-            }
-          >
-            <ArrowDownToLine />
-            {confirming ? "Confirm install" : "Install update"}
-          </button>
+      </div>
+      <div className="updateControls">
+        {info.error && !busy && <p role="alert">{info.error}</p>}
+        {(command.isError || query.isError) && (
+          <p role="alert">
+            {info.phase === "Restarting"
+              ? "Reconnecting…"
+              : "Could not contact the updater. Check the Pi service."}
+          </p>
         )}
+        {dirty && available && <p>Waiting for settings to be saved.</p>}
+        {confirming && (
+          <p>
+            Keep the Pi powered on. The dashboard will restart automatically.
+          </p>
+        )}
+        <div className="updateActions">
+          {confirming ? (
+            <button onClick={() => setReview("")}>Cancel</button>
+          ) : (
+            <button disabled={busy} onClick={() => start("check")}>
+              <RefreshCw />
+              Check now
+            </button>
+          )}
+          {info.latest && available && (
+            <button
+              className="primary"
+              disabled={busy || dirty}
+              onClick={() =>
+                confirming ? start(info.latest!) : setReview(info.latest!)
+              }
+            >
+              <ArrowDownToLine />
+              {confirming ? "Confirm install" : "Install update"}
+            </button>
+          )}
+        </div>
       </div>
     </section>
   );

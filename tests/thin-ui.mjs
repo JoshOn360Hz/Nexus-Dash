@@ -129,29 +129,38 @@ try {
       return route.fulfill({ json: next });
     }
     return route.fulfill({
-      json: route.request().url().endsWith("/phone")
+      json: route.request().url().endsWith("/updates")
         ? {
-            url: "https://192.168.1.20:30000/example-qr-token",
-            fingerprint: "AB:".repeat(32),
-            key: "mock",
+            enabled: true,
+            current: "061a85e8",
+            latest: "8805cee8",
+            notes:
+              "QR setup for plugin credentials\nMove Back into the drawer footer",
+            busy: false,
           }
-        : route.request().url().includes("/places?q=Ab")
-          ? [{ location: "Abingdon", lat: 51.67, lon: -1.28 }]
-          : route.request().url().includes("plugins")
-            ? Object.fromEntries(
-                ["HA", "HB", "SB", "Protect", "Gateway"].map((k) => [
-                  k,
-                  {
-                    values: {},
-                    configured: ["HB", "SB", "Protect"].includes(k),
-                    enabled: ["HB", "SB", "Protect"].includes(k),
-                    source: "Display",
-                  },
-                ]),
-              )
-            : route.request().url().includes("/weather")
-              ? weather
-              : config,
+        : route.request().url().endsWith("/phone")
+          ? {
+              url: "https://192.168.1.20:30000/example-qr-token",
+              fingerprint: "AB:".repeat(32),
+              key: "mock",
+            }
+          : route.request().url().includes("/places?q=Ab")
+            ? [{ location: "Abingdon", lat: 51.67, lon: -1.28 }]
+            : route.request().url().includes("plugins")
+              ? Object.fromEntries(
+                  ["HA", "HB", "SB", "Protect", "Gateway"].map((k) => [
+                    k,
+                    {
+                      values: {},
+                      configured: ["HB", "SB", "Protect"].includes(k),
+                      enabled: ["HB", "SB", "Protect"].includes(k),
+                      source: "Display",
+                    },
+                  ]),
+                )
+              : route.request().url().includes("/weather")
+                ? weather
+                : config,
     });
   });
   await page.routeWebSocket("**/api/events", (ws) =>
@@ -337,6 +346,18 @@ try {
     }
     await btn("Faces").click();
     await metrics("Faces");
+    if (width === 1527) {
+      const bottom = await page
+        .locator(".settingsBody")
+        .evaluate((el) => el.getBoundingClientRect().bottom);
+      for (const selector of [".faceList", ".editor .switches"]) {
+        const box = await page.locator(selector).boundingBox();
+        assert(
+          box.y + box.height <= bottom + 1,
+          selector + " should fit above the drawer handle",
+        );
+      }
+    }
     if ([1024, 1527, 2560].includes(width)) {
       const gallery = page.locator(".appearanceGallery");
       await btn("Wallpaper · Alpine").tap();
@@ -389,7 +410,24 @@ try {
       assert.equal(writes.at(-1).faces[0].accent, "#90d8c5");
     }
     await btn("Apricot").click();
-    await btn("Widgets").click();
+    if (width === 1527) {
+      const tabs = page.locator(".editor [data-panel]>.segments");
+      const offset = () =>
+        tabs.evaluate(
+          (el) => new DOMMatrix(getComputedStyle(el, "::before").transform).m41,
+        );
+      assert.equal(await offset(), 0);
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      await btn("Widgets").click();
+      await page.waitForTimeout(65);
+      const moving = await offset();
+      await page.waitForTimeout(280);
+      assert(
+        moving > 0 && moving < (await offset()),
+        "face tab indicator slides",
+      );
+      await page.emulateMedia({ reducedMotion: "reduce" });
+    } else await btn("Widgets").click();
     await metrics("Slots");
     for (const [face, count] of [
       ["Modular", 4],
@@ -445,6 +483,11 @@ try {
           }
           await btn("All plugins").tap({ timeout: 2000 });
         }
+      }
+      if (name === "Updates" && [1024, 1527, 2560].includes(width)) {
+        await btn("Install update").tap({ timeout: 2500 });
+        await metrics("InstallReview");
+        await btn("Cancel").tap();
       }
       if (name === "Rooms" && width === 1527) {
         await btn("Room for Desk").tap();

@@ -73,6 +73,7 @@ export function FaceSettings({
     <div className="editor">
       <div className="stack">
         <div
+          key={[f.id, f.template, f.background, f.theme].join(":")}
           className={"preview " + theme(f, new Date().getHours())}
           style={
             {

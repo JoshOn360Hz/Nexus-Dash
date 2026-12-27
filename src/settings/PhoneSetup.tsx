@@ -70,17 +70,15 @@ export function PhoneSetup({
       {pair && !error && (
         <QRCodeSVG value={pair.url} marginSize={4} size={240} />
       )}
+      <button
+        className="phoneClose"
+        aria-label="Close phone setup"
+        onClick={close}
+      >
+        <X />
+      </button>
       <div>
-        <div className="row">
-          <h2>{plugins[id].name}</h2>
-          <button
-            className="ml-auto"
-            aria-label="Close phone setup"
-            onClick={close}
-          >
-            <X />
-          </button>
-        </div>
+        <h2>{plugins[id].name}</h2>
         {error ? (
           <p>{error}</p>
         ) : pair ? (

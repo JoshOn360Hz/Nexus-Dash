@@ -173,6 +173,7 @@ export function Forecast({
             </defs>
             <path d={line + "V100H50Z"} fill="url(#heat)" />
             <path
+              pathLength="1"
               d={line}
               fill="none"
               stroke="var(--plot)"

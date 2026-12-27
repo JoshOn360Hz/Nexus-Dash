@@ -555,7 +555,7 @@ output {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  * {
+  *, *::before, *::after, dialog::backdrop {
     animation: none !important;
     transition: none !important;
   }
@@ -979,13 +979,5 @@ input[type="range"]::-webkit-slider-thumb {
   }
   .faceList {
     grid-template-columns: 1fr 1fr;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  dialog[open] {
-    animation: enter 0.18s;
-  }
-  .settingsBody {
-    animation: enter 0.15s;
   }
 }
