@@ -67,8 +67,10 @@ export function newFace(template: Face["template"] = "Studio"): Face {
 }
 export const defaultTabs = ["Home", "Lights", "Climate", "Security"] as const;
 export type Tab = (typeof defaultTabs)[number];
+export const cursorModes = ["Auto", "Always hidden", "Always visible"] as const;
 export const config = z
   .object({
+    cursor: z.enum(cursorModes).default("Auto"),
     needsSetup: z.boolean().default(false),
     tabOrder: z
       .array(z.enum(defaultTabs))
@@ -119,6 +121,7 @@ export type Config = z.infer<typeof config>;
 export function defaults(): Config {
   let faces = templates.map(newFace);
   return {
+    cursor: "Auto",
     needsSetup: false,
     tabOrder: [...defaultTabs],
     rooms: {},

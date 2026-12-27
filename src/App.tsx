@@ -1,3 +1,4 @@
+import { useCursor } from "./lib/useCursor";
 import { SetupGuide } from "./onboarding/SetupGuide";
 import { useAutosave } from "./settings/useAutosave";
 import { useDrawer } from "./settings/useDrawer";
@@ -60,6 +61,7 @@ export function App() {
     notify,
   );
   const c = draft ?? saved;
+  useCursor(c.cursor);
   const pages = ["Weather", ...c.tabOrder];
   const rotatingPages: string[] = c.tabOrder.filter(
     (name) => name !== "Security",

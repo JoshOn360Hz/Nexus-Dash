@@ -16,6 +16,7 @@ import {
   Palette,
   Plug,
   Timer,
+  Monitor,
 } from "lucide-react";
 import { useState, type CSSProperties } from "react";
 import { type Config, config, type Snapshot } from "../../shared/contracts";
@@ -26,6 +27,7 @@ import { FaceSettings } from "./FaceSettings";
 import { NightSettings } from "./NightSettings";
 import { Plugins } from "./Plugins";
 import { Rooms } from "./Rooms";
+import { DisplaySettings } from "./DisplaySettings";
 import { TimingSettings } from "./TimingSettings";
 import { WeatherSettings } from "./WeatherSettings";
 
@@ -34,6 +36,7 @@ const sections = {
   Navigation: PanelsTopLeft,
   "Night mode": Moon,
   Weather: CloudSun,
+  Display: Monitor,
   Timing: Timer,
   Rooms: DoorOpen,
   Plugins: Plug,
@@ -75,6 +78,7 @@ function SettingsMenu({
       (c.location.split(",")[0] || "Weather") +
       " · °" +
       (c.fahrenheit ? "F" : "C"),
+    Display: "Cursor · " + c.cursor,
     Timing: c.rotate ? "Rotate every " + c.rotate + "s" : "Screen schedules",
     Rooms: s.devices.length + " device" + (s.devices.length === 1 ? "" : "s"),
     Plugins: "Connections",
@@ -190,6 +194,7 @@ export function Editor({
           {page === "Navigation" && <TabSettings {...{ c, set, replay }} />}
           {page === "Night mode" && <NightSettings {...{ c, set }} />}
           {page === "Weather" && <WeatherSettings {...{ c, set, notify }} />}
+          {page === "Display" && <DisplaySettings {...{ c, set }} />}
           {page === "Timing" && <TimingSettings {...{ c, set }} />}
           {page === "Rooms" && <Rooms s={s} c={c} set={set} />}
           {page === "Plugins" && (

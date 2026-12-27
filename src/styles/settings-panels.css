@@ -295,7 +295,10 @@ main .settingsPull {
 @media (prefers-reduced-motion: no-preference) {
   .unitChoice:before,
   .nightTimeline i {
-    transition: transform .28s var(--ease-out), left .28s var(--ease-out), width .28s var(--ease-out);
+    transition:
+      transform 0.28s var(--ease-out),
+      left 0.28s var(--ease-out),
+      width 0.28s var(--ease-out);
   }
   .unitChoice button[aria-pressed] {
     transition: color 0.2s;
@@ -498,4 +501,46 @@ main .settingsPull {
   .editor [data-panel="Manage"] > .setting {
     animation: revealValue 0.22s ease-out;
   }
+}
+
+.cursorModes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: clamp(12px, 1.25vw, 34px);
+  min-height: 100%;
+}
+.cursorModes button {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  justify-content: stretch;
+  text-align: left;
+  padding: clamp(16px, 2vw, 44px);
+  gap: 0.7rem;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 1.25rem;
+  transition:
+    background 180ms,
+    border-color 180ms;
+}
+.cursorModes button[aria-pressed="true"] {
+  border-color: var(--a);
+  background: color-mix(in srgb, var(--a) 10%, var(--surface));
+}
+.cursorModes svg {
+  color: var(--a);
+}
+.cursorModes svg:last-child {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+}
+.cursorModes strong {
+  font-size: 1.25rem;
+}
+.cursorModes span {
+  color: var(--muted);
+  font-weight: 400;
 }
