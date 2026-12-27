@@ -50,7 +50,16 @@ dialog .preferences {
   flex-direction: column;
   gap: 0.7rem;
   padding: clamp(10px, 3vh, 30px) 1vw;
-  border-right: 1px solid var(--line);
+}
+@media (min-width: 761px) {
+  .preferences:has(> .drawerActions)::before {
+    content: "";
+    grid-column: 1;
+    grid-row: 1 / -1;
+    justify-self: end;
+    border-right: 1px solid var(--line);
+    pointer-events: none;
+  }
 }
 .drawerActions button {
   min-height: 50px;
@@ -180,11 +189,6 @@ dialog .preferences .settingsBody {
   .sectionCards button {
     width: 62vw;
     height: min(72%, 300px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  dialog[open]:has(> .preferences) {
-    animation: none;
   }
 }
 

@@ -4,7 +4,13 @@ import { UpdateBadge } from "./settings/UpdateSettings";
 import { useClimateCommands } from "./climate/useClimateCommands";
 import { useQuery } from "@tanstack/react-query";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { type Config, afterDark, config, defaults } from "../shared/contracts";
 import type { WeatherState } from "../shared/weather";
 import { FaceView } from "./ambient/FaceView";
@@ -83,21 +89,15 @@ export function App() {
       notify("Local cache full");
     }
   }
+  const motion = useRef<Animation | null>(null);
   function dismissSettings() {
-    const el = dialog.current;
-    if (!el?.open || matchMedia("(prefers-reduced-motion: reduce)").matches)
+    const slide = motion.current;
+    if (!slide || matchMedia("(prefers-reduced-motion: reduce)").matches)
       return open("");
-    const exit = el.animate(
-      [
-        { transform: getComputedStyle(el).transform },
-        { transform: "translateY(-100%)" },
-      ],
-      { duration: 220, easing: "ease-in", fill: "forwards" },
-    );
-    exit.onfinish = () => {
-      open("");
-      exit.cancel();
-    };
+    if (slide.playbackRate < 0) return;
+    slide.onfinish = () => open("");
+    slide.playbackRate = -1;
+    slide.play();
   }
   async function save(data: Config) {
     try {
@@ -127,12 +127,27 @@ export function App() {
     let timer = setTimeout(() => notify(""), msg === "Saved" ? 1800 : 6500);
     return () => clearTimeout(timer);
   }, [msg]);
-  useEffect(() => {
-    let el = dialog.current!;
+  useLayoutEffect(() => {
+    const el = dialog.current!;
     if (modal || locked) {
       notify((previous) => (previous === "Saved" ? "" : previous));
       el.showModal();
-    } else el.close();
+    } else {
+      el.close();
+      return;
+    }
+    if (locked || matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
+    const slide = el.animate(
+      [{ transform: "translateY(-100%)" }, { transform: "translateY(0)" }],
+      { duration: 280, easing: "cubic-bezier(.3, 0, .25, 1)", fill: "both" },
+    );
+    motion.current = slide;
+    return () => {
+      slide.onfinish = null;
+      slide.cancel();
+      motion.current = null;
+    };
   }, [modal, locked]);
 
   useEffect(() => {

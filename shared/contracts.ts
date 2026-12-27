@@ -20,13 +20,24 @@ export const widgets = [
   "Sunrise & sunset",
   "None",
 ] as const;
+export const themes = ["Dark", "Light", "Adaptive", "OLED"] as const;
+export const backgrounds = [
+  "Alpine",
+  "Dunes",
+  "Aurora",
+  "Tide",
+  "Eclipse",
+  "Silk",
+  "Solid",
+  "Photo",
+] as const;
 const face = z.object({
   id: z.uuid(),
   name: z.string().trim().min(1).max(40),
   template: z.enum(templates),
-  theme: z.enum(["Dark", "Light", "Adaptive", "OLED"]),
+  theme: z.enum(themes),
   accent: z.string().regex(/^#[a-f0-9]{6}$/i),
-  background: z.enum(["Alpine", "Solid", "Photo"]),
+  background: z.enum(backgrounds),
   photo: z
     .string()
     .regex(/^data:image\/(jpeg|webp|png);base64,[a-zA-Z0-9+/=]+$/)

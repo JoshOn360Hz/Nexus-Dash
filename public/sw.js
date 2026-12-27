@@ -7,6 +7,11 @@ self.addEventListener("install", (event) =>
       let html = await page.clone().text();
       await c.addAll([
         "/alpine.svg",
+        "/dunes.svg",
+        "/aurora.svg",
+        "/tide.svg",
+        "/eclipse.svg",
+        "/silk.svg",
         ...Array.from(html.matchAll(/"([/]assets[/][^"]+)"/g), (m) => m[1]),
       ]);
       await c.put("/", page);

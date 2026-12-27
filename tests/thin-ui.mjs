@@ -232,6 +232,28 @@ try {
       );
       assert.equal(await page.locator(".activeCamera").count(), 1);
     }
+    if (width === 1527) {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      for (const delay of [100, 360]) {
+        await btn("Settings").click();
+        const drawer = page.locator("dialog[open]:has(> .preferences)");
+        await drawer.waitFor();
+        await page.waitForTimeout(delay);
+        await page.keyboard.press("Escape");
+        const positions = await page.evaluate(async () => {
+          const el = document.querySelector("dialog[open]:has(> .preferences)");
+          const samples = [];
+          while (el.open && samples.length < 90) {
+            samples.push(el.getBoundingClientRect().top);
+            await new Promise(requestAnimationFrame);
+          }
+          return samples;
+        });
+        assert.ok(positions.every((y, i) => !i || y <= positions[i - 1] + 1));
+        await drawer.waitFor({ state: "hidden", timeout: 1500 });
+      }
+      await page.emulateMedia({ reducedMotion: "reduce" });
+    }
     await btn("Settings").click();
     await metrics("Menu");
     if (width === 1527) {
@@ -274,6 +296,33 @@ try {
     }
     await btn("Faces").click();
     await metrics("Faces");
+    if ([1024, 1527, 2560].includes(width)) {
+      const gallery = page.locator(".appearanceGallery");
+      await btn("Wallpaper · Alpine").tap();
+      await metrics("Wallpapers");
+      const strip = gallery.locator(".galleryRail");
+      const box = await strip.boundingBox();
+      await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width * 0.15, box.y + box.height / 2, {
+        steps: 12,
+      });
+      await page.mouse.up();
+      assert.ok((await strip.evaluate((el) => el.scrollLeft)) > 100);
+      await strip.evaluate((el) => (el.scrollLeft = 0));
+      assert.equal(await gallery.locator(".galleryCard").count(), 8);
+      for (const name of ["Dunes", "Aurora", "Tide", "Eclipse", "Silk"]) {
+        await gallery.getByRole("button", { name, exact: true }).tap();
+        await btn("Wallpaper · " + name).tap();
+      }
+      await metrics("Silk");
+      await gallery.getByRole("button", { name: "Alpine", exact: true }).tap();
+      await btn("Theme · Dark").tap();
+      await metrics("Themes");
+      await gallery.getByRole("button", { name: "Light", exact: true }).tap();
+      await btn("Theme · Light").tap();
+      await gallery.getByRole("button", { name: "Dark", exact: true }).tap();
+    }
     await btn("Widgets").click();
     await metrics("Slots");
     for (const [face, count] of [

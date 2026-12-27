@@ -1,3 +1,4 @@
+import { AppearancePicker } from "./AppearancePicker";
 import { widgetDetails } from "../ambient/Widget";
 import { Pencil, LayoutGrid } from "lucide-react";
 import {
@@ -135,24 +136,13 @@ export function FaceSettings({
                     ))}
                   </div>
                 </div>
-                <div className="setting">
-                  Theme
-                  <Choice
-                    title="Theme"
-                    options={["Dark", "Light", "Adaptive", "OLED"] as const}
-                    value={f.theme}
-                    change={(theme) => update({ theme })}
-                  />
-                </div>
-                <div className="setting">
-                  Background
-                  <Choice
-                    title="Background"
-                    options={["Solid", "Alpine", "Photo"] as const}
-                    value={f.background}
-                    change={(background) => update({ background })}
-                  />
-                </div>
+                <AppearancePicker
+                  f={f}
+                  s={snapshot}
+                  w={w}
+                  online={online}
+                  update={update}
+                />
                 {(f.background === "Photo" || f.template === "Photo") && (
                   <label
                     className="file"

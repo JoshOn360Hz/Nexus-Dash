@@ -14,15 +14,11 @@ dialog:has(> .preferences) {
   border-radius: 0;
 }
 dialog[open]:has(> .preferences) {
-  animation: settingsDown 0.3s cubic-bezier(0.18, 0.85, 0.2, 1);
+  animation: none;
 }
-@keyframes settingsDown {
-  from {
-    transform: translateY(-100%);
-  }
-  to {
-    transform: translateY(0);
-  }
+dialog:has(> .preferences)::backdrop {
+  background: transparent;
+  backdrop-filter: none;
 }
 @media (min-aspect-ratio: 5/2) and (min-width: 960px) {
   .pagePane header {
