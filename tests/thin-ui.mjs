@@ -231,6 +231,22 @@ try {
         "Camera 1",
       );
       assert.equal(await page.locator(".activeCamera").count(), 1);
+      const activeCamera = page.locator(".activeCamera");
+      const title = await activeCamera.locator(".watchTitle").boundingBox();
+      for (const control of await activeCamera.locator("button").all()) {
+        const box = await control.boundingBox();
+        assert.ok(
+          box.height >= 44 &&
+            box.y >= title.y + 6 &&
+            box.y + box.height <= title.y + title.height - 6,
+        );
+      }
+      for (const media of await activeCamera.locator("video,img").all()) {
+        assert.equal(
+          await media.evaluate((el) => getComputedStyle(el).objectFit),
+          "cover",
+        );
+      }
     }
     if (width === 1527) {
       await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -317,12 +333,22 @@ try {
       }
       await metrics("Silk");
       await gallery.getByRole("button", { name: "Alpine", exact: true }).tap();
+      await btn("Custom accent").tap();
+      await page.getByLabel("Hex colour").fill("#89E6DD");
+      await btn("Apply accent").tap();
       await btn("Theme · Dark").tap();
       await metrics("Themes");
       await gallery.getByRole("button", { name: "Light", exact: true }).tap();
+      await btn("Modular").tap();
+      assert.equal(
+        await page.locator(".accentLabel small").textContent(),
+        "#89E6DD",
+      );
+      await btn("Studio").tap();
       await btn("Theme · Light").tap();
       await gallery.getByRole("button", { name: "Dark", exact: true }).tap();
     }
+    await btn("Apricot").click();
     await btn("Widgets").click();
     await metrics("Slots");
     for (const [face, count] of [

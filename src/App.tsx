@@ -14,7 +14,7 @@ import {
 import { type Config, afterDark, config, defaults } from "../shared/contracts";
 import type { WeatherState } from "../shared/weather";
 import { FaceView } from "./ambient/FaceView";
-import { backdrop, theme } from "./ambient/theme";
+import { accentInk, backdrop, theme } from "./ambient/theme";
 import { Climate } from "./climate/Climate";
 import { Navigation, pages, rotatingPages } from "./components/Navigation";
 import { UnlockForm } from "./components/UnlockForm";
@@ -92,7 +92,11 @@ export function App() {
   const motion = useRef<Animation | null>(null);
   function dismissSettings() {
     const slide = motion.current;
-    if (!slide || matchMedia("(prefers-reduced-motion: reduce)").matches)
+    if (
+      !slide ||
+      !slide.currentTime ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
       return open("");
     if (slide.playbackRate < 0) return;
     slide.onfinish = () => open("");
@@ -219,6 +223,7 @@ export function App() {
       }
       style={
         {
+          "--on-accent": accentInk(night ? "#ac5447" : f.accent),
           "--a": night ? "#ac5447" : f.accent,
         } as CSSProperties
       }

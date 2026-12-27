@@ -285,7 +285,7 @@ main .settingsPull {
   box-shadow: none;
 }
 .unitChoice button[aria-pressed="true"] {
-  color: #151820;
+  color: var(--on-accent, #151820);
   font-weight: 600;
 }
 @media (max-width: 959px), (max-width: 1050px) and (max-aspect-ratio: 5/2) {

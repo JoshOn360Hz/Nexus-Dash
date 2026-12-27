@@ -1,3 +1,4 @@
+import { AccentPicker } from "./AccentPicker";
 import { AppearancePicker } from "./AppearancePicker";
 import { widgetDetails } from "../ambient/Widget";
 import { Pencil, LayoutGrid } from "lucide-react";
@@ -109,33 +110,17 @@ export function FaceSettings({
           <>
             {f.template !== "Night" && (
               <>
-                <div className="setting">
-                  Accent
-                  <div className="swatches">
-                    {[
-                      "#ffc599",
-                      "#efaaa9",
-                      "#d3b8ff",
-                      "#9acaff",
-                      "#90d8c5",
-                      "#fffaf3",
-                    ].map((x, j) => (
-                      <button
-                        aria-label={
-                          ["Apricot", "Rose", "Lilac", "Blue", "Mint", "Ivory"][
-                            j
-                          ]
-                        }
-                        key={x}
-                        aria-pressed={f.accent === x}
-                        style={{ background: x }}
-                        onClick={() => update({ accent: x })}
-                      >
-                        {f.accent === x && <Check />}
-                      </button>
-                    ))}
-                  </div>
-                </div>
+                <AccentPicker
+                  value={f.accent}
+                  colours={c.colours}
+                  saveColours={async (colours) => set({ ...c, colours })}
+                  change={(accent) =>
+                    set({
+                      ...c,
+                      faces: c.faces.map((face) => ({ ...face, accent })),
+                    })
+                  }
+                />
                 <AppearancePicker
                   f={f}
                   s={snapshot}
@@ -306,7 +291,7 @@ export function FaceSettings({
               </button>
               <button
                 disabled={c.faces.length >= 20}
-                onClick={() => add(newFace())}
+                onClick={() => add({ ...newFace(), accent: f.accent })}
               >
                 <Plus />
                 New face

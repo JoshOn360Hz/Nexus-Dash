@@ -184,7 +184,7 @@
 }
 .lightGroupPower button[aria-pressed="true"] {
   background: var(--a);
-  color: #14161c;
+  color: var(--on-accent, #14161c);
   opacity: 1;
 }
 @container (max-width: 730px) {

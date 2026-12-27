@@ -31,7 +31,7 @@
   color: #e1e2ee;
 }
 .welcome button {
-  color: #1b1b20;
+  color: var(--on-accent, #1b1b20);
   background: var(--a);
   font-weight: 600;
 }

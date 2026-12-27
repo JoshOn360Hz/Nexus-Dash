@@ -102,3 +102,59 @@ dialog.appearanceGallery {
     border-color: var(--a);
   }
 }
+
+.editor .accentRow {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 1rem;
+  padding: 0.6rem 1rem;
+  container-type: inline-size;
+}
+.accentLabel {
+  min-width: 5em;
+  font-weight: 600;
+}
+.accentLabel small {
+  display: block;
+  font-size: 0.8em;
+  font-weight: 400;
+}
+.accentRow .swatches {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(6px, 0.5vw, 16px);
+}
+.accentRow .swatches button {
+  min-width: 0;
+  width: 100%;
+  height: clamp(44px, 7vh, 64px);
+  min-height: 0;
+  box-shadow: none;
+  border-radius: 0.8rem;
+  border: 0;
+}
+.accentRow .swatches button[aria-pressed="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.accentRow .customAccent {
+  background: var(--soft);
+  color: var(--ink);
+  padding: 0 0.9rem;
+  height: clamp(48px, 7vh, 64px);
+  border: 1px solid var(--line);
+}
+@container (max-width: 805px) {
+  .accentRow .swatches {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+@container (max-width: 555px) {
+  .accentRow .swatches {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .accentRow .customAccent {
+    grid-column: 3;
+  }
+}

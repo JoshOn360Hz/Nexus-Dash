@@ -55,7 +55,7 @@ dialog.locationKeyboard {
 .locationKeyboard button:active,
 .locationKeyboard button[aria-pressed="true"] {
   background: var(--a);
-  color: #151820;
+  color: var(--on-accent, #151820);
 }
 .keyActions small,
 .keyActions .spaceKey {

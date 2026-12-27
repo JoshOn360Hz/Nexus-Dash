@@ -95,8 +95,11 @@ export function Security({
 
   const controls = (
     <>
-      {" "}
-      <button aria-label={mute ? "Unmute" : "Mute"} onClick={() => set(!mute)}>
+      <button
+        aria-pressed={!mute}
+        aria-label={mute ? "Unmute" : "Mute"}
+        onClick={() => set(!mute)}
+      >
         {mute ? <VolumeX /> : <Volume2 />}
       </button>
       <button

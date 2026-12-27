@@ -1,3 +1,4 @@
+import { accentInk } from "../ambient/theme";
 import { useSectionRail } from "./useSectionRail";
 import { DoorbellSettings } from "./DoorbellSettings";
 import { UpdateBadge, UpdateSettings } from "./UpdateSettings";
@@ -170,7 +171,13 @@ export function Editor({
   return (
     <div
       className="preferences"
-      style={{ "--a": f.accent, "--plot": f.accent } as CSSProperties}
+      style={
+        {
+          "--on-accent": accentInk(f.accent),
+          "--a": f.accent,
+          "--plot": f.accent,
+        } as CSSProperties
+      }
     >
       <SettingsMenu c={c} s={s} online={online} open={open} hidden={!!page} />
       {(page || dirty) && (

@@ -366,7 +366,7 @@ dialog .preferences .settingsBody {
 }
 .preferences .settingsBody .stateButton[aria-pressed="true"] strong {
   background: var(--a);
-  color: #161923;
+  color: var(--on-accent, #161923);
 }
 .preferences
   .settingsBody

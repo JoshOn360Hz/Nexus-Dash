@@ -116,7 +116,7 @@ fieldset:disabled {
 button[aria-pressed="true"],
 .primary {
   background: var(--a);
-  color: #191924;
+  color: var(--on-accent, #191924);
   font-weight: 600;
 }
 .row {

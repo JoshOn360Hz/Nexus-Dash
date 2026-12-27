@@ -5,27 +5,41 @@ import { hexColour, parseHex, tint } from "./colour";
 
 export function ColourPicker({
   d,
+  accent,
+  applyAccent,
   colours,
   saveColours,
   send,
   close,
 }: {
-  d: Device;
   colours: string[];
   saveColours: (c: string[]) => Promise<void>;
-  send: (actions: Omit<Action, "id">[]) => Promise<void>;
   close: () => void;
-}) {
+} & (
+  | {
+      d: Device;
+      send: (actions: Omit<Action, "id">[]) => Promise<void>;
+      accent?: never;
+      applyAccent?: never;
+    }
+  | {
+      accent: string;
+      applyAccent: (hex: string) => void;
+      d?: never;
+      send?: never;
+    }
+)) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const level = Number(d.state.Brightness ?? 0),
-    h = Number(d.state.Hue ?? 0),
-    sat = Number(d.state.Saturation ?? 100);
+  const initial = accent ? parseHex(accent) : undefined;
+  const level = d ? Number(d.state.Brightness ?? 0) : 100,
+    h = initial?.h ?? Number(d?.state.Hue ?? 0),
+    sat = initial?.s ?? Number(d?.state.Saturation ?? 100);
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
   const [hue, setHue] = useState(h),
     [saturation, setSat] = useState(sat);
-  const [hex, setHex] = useState<string | null>(null),
+  const [hex, setHex] = useState<string | null>(accent?.toUpperCase() ?? null),
     [saving, savingNow] = useState(false),
     [saveError, report] = useState(false);
   const code = hex ?? hexColour(hue, saturation, level || 100);
@@ -85,17 +99,18 @@ export function ColourPicker({
     const box = e.currentTarget.getBoundingClientRect(),
       x = e.clientX - box.left - box.width / 2,
       y = e.clientY - box.top - box.height / 2;
-    if (d.capabilities.Hue)
+    if (!d || d.capabilities.Hue)
       setHue(Math.round(((Math.atan2(x, -y) * 180) / Math.PI + 360) % 360));
-    if (d.capabilities.Saturation)
+    if (!d || d.capabilities.Saturation)
       setSat(Math.min(100, Math.round((Math.hypot(x, y) * 222) / box.width)));
   }
   return (
     <dialog
       ref={dialog}
       onClose={close}
+      onCancel={(e) => e.stopPropagation()}
       className="picker colourPanel"
-      aria-label={"Pick colour for " + d.name}
+      aria-label={d ? "Pick colour for " + d.name : "Accent colour"}
       style={{ "--picked": rgb } as CSSProperties}
     >
       <div>
@@ -122,12 +137,12 @@ export function ColourPicker({
                 e.preventDefault();
               }
               if (
-                d.capabilities.Hue &&
+                (!d || d.capabilities.Hue) &&
                 ["ArrowLeft", "ArrowRight"].includes(e.key)
               )
                 setHue((hue + (e.key === "ArrowLeft" ? -5 : 5) + 360) % 360);
               if (
-                d.capabilities.Saturation &&
+                (!d || d.capabilities.Saturation) &&
                 ["ArrowUp", "ArrowDown"].includes(e.key)
               )
                 setSat(
@@ -214,6 +229,7 @@ export function ColourPicker({
                 className="primary applyTone"
                 onClick={() => {
                   dialog.current?.close();
+                  if (!d) return applyAccent(normalized);
                   const changes: Omit<Action, "id">[] = [];
                   if (
                     hex &&
@@ -236,7 +252,7 @@ export function ColourPicker({
                 }}
               >
                 <Check />
-                Apply colour
+                {d ? "Apply colour" : "Apply accent"}
               </button>
             </div>
           </div>

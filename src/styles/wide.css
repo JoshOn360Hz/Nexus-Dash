@@ -484,7 +484,7 @@ dialog:has(> .preferences)::backdrop {
   }
   .preferences .faceList button[aria-pressed="true"] {
     background: var(--a);
-    color: #151820;
+    color: var(--on-accent, #151820);
   }
   .preferences .editor .setting {
     padding-inline: 0.4rem;

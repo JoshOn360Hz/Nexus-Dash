@@ -48,7 +48,7 @@
 }
 .stateButton[aria-pressed="true"] {
   background: var(--a);
-  color: #14161c;
+  color: var(--on-accent, #14161c);
 }
 .lampTop .stateButton {
   margin-left: auto;

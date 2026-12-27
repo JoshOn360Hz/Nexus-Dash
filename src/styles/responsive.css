@@ -140,7 +140,7 @@ dialog:has(> .loginForm) {
 }
 .loginForm button {
   background: var(--a);
-  color: #131720;
+  color: var(--on-accent, #131720);
   font-weight: 600;
 }
 .settingsBody .preview .digits small {
