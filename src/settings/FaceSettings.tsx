@@ -96,7 +96,6 @@ export function FaceSettings({
             </button>
           ))}
         </div>
-        <small>Save to use this face as your default.</small>
       </div>
       <div className="stack" data-panel={style}>
         <div className="segments">

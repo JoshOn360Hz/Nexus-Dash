@@ -65,9 +65,6 @@ dialog .preferences {
   min-height: 50px;
   padding: 0.6em 0.8em;
 }
-.drawerActions button.primary {
-  margin-top: auto;
-}
 .preferences .drawerGrip {
   grid-column: 1/-1;
   grid-row: 2;

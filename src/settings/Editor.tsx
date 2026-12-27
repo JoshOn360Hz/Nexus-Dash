@@ -8,7 +8,6 @@ import {
   Download,
   BellRing,
   Archive,
-  Check,
   CloudSun,
   DoorOpen,
   Moon,
@@ -16,7 +15,7 @@ import {
   Plug,
   Timer,
 } from "lucide-react";
-import { useRef, useState, type CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { type Config, config, type Snapshot } from "../../shared/contracts";
 import { keys, type Plugin } from "../../shared/plugins";
 import type { WeatherState } from "../../shared/weather";
@@ -40,27 +39,11 @@ const sections = {
   Updates: Download,
 };
 function DrawerGrip({ close }: { close: () => void }) {
-  const start = useRef<number | null>(null);
   return (
     <button
       className="drawerGrip"
       aria-label="Back to dashboard"
-      onPointerDown={(e) => {
-        if (e.isPrimary && e.button === 0) {
-          start.current = e.clientY;
-          e.currentTarget.setPointerCapture(e.pointerId);
-        }
-      }}
-      onPointerUp={(e) => {
-        if (!e.isPrimary || start.current === null) return;
-        const distance = start.current - e.clientY;
-        start.current = null;
-        if (distance > 34 || Math.abs(distance) < 8) close();
-      }}
-      onPointerCancel={() => (start.current = null)}
-      onClick={(e) => {
-        if (!e.detail) close();
-      }}
+      onClick={close}
     >
       <span />
     </button>
@@ -124,6 +107,7 @@ export function Editor({
   close,
 
   initial,
+  pending,
   tab,
   save,
   s,
@@ -134,24 +118,26 @@ export function Editor({
   close: () => void;
 
   initial: Config;
+  pending: boolean;
   tab: string;
-  save: (c: Config) => Promise<void>;
+  save: (c: Config) => void;
   s: Snapshot;
   w: WeatherState;
   online: boolean;
   notify: (s: string) => void;
 }) {
-  let [c, set] = useState(initial),
+  let [c, edit] = useState(initial),
+    [invalid, setInvalid] = useState(false),
     [page, open] = useState(
       tab === "Settings" ? "" : keys.includes(tab as Plugin) ? "Plugins" : tab,
     ),
-    [busy, wait] = useState(false),
     [style, mode] = useState("Style");
   let i = c.faces.findIndex((x) => x.id === c.active),
     f = c.faces[i];
-  const dirty = JSON.stringify(c) !== JSON.stringify(initial);
-  async function submit() {
-    let parsed = config.safeParse(c);
+  function set(c: Config) {
+    edit(c);
+    setInvalid(true);
+    const parsed = config.safeParse(c);
     if (c.night.enabled && c.night.start === c.night.end)
       return notify("Choose different start and end times");
     if (!parsed.success)
@@ -161,12 +147,8 @@ export function Editor({
           " · " +
           parsed.error.issues[0].message,
       );
-    wait(true);
-    try {
-      await save(parsed.data);
-    } finally {
-      wait(false);
-    }
+    setInvalid(false);
+    save(parsed.data);
   }
   return (
     <div
@@ -180,20 +162,12 @@ export function Editor({
       }
     >
       <SettingsMenu c={c} s={s} online={online} open={open} hidden={!!page} />
-      {(page || dirty) && (
+      {page && (
         <div className="drawerActions">
-          {page && (
-            <button aria-label="Back to settings" onClick={() => open("")}>
-              <ArrowLeft />
-              Back
-            </button>
-          )}
-          {(dirty || (!!page && !["Plugins", "Updates"].includes(page))) && (
-            <button className="primary" disabled={busy} onClick={submit}>
-              <Check />
-              Save
-            </button>
-          )}
+          <button aria-label="Back to settings" onClick={() => open("")}>
+            <ArrowLeft />
+            Back
+          </button>
         </div>
       )}
       {page && (
@@ -213,7 +187,7 @@ export function Editor({
               health={s.health}
             />
           )}
-          {page === "Updates" && <UpdateSettings dirty={dirty} />}
+          {page === "Updates" && <UpdateSettings dirty={pending || invalid} />}
           {page === "Doorbell" && <DoorbellSettings {...{ s, c, set }} />}
           {page === "Backups" && (
             <BackupSettings {...{ c, set, notify, open }} />

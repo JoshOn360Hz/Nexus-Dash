@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Download, RotateCcw, Upload } from "lucide-react";
 import { config, defaults } from "../../shared/contracts";
 import type { Notify, SettingsProps } from "./settingsTypes";
@@ -8,13 +9,32 @@ export function BackupSettings({
   notify,
   open,
 }: SettingsProps & { notify: Notify; open: (section: string) => void }) {
+  const [replacement, confirm] = useState<typeof c>();
+  if (replacement)
+    return (
+      <div className="stack">
+        <h2>Replace display settings?</h2>
+        <p>
+          This replaces your faces, photos, location and schedules immediately.
+        </p>
+        <div className="backupActions">
+          <button onClick={() => confirm(undefined)}>Cancel</button>
+          <button
+            className="primary"
+            onClick={() => {
+              set(replacement);
+              open("Faces");
+            }}
+          >
+            Replace settings
+          </button>
+        </div>
+      </div>
+    );
   return (
     <div className="stack">
       <h2>Display backups</h2>
-      <p>
-        Export your faces, photos, weather location and schedules. Imports and
-        resets take effect when you save.
-      </p>
+      <p>Export your faces, photos, weather location and schedules.</p>
       <div className="backupActions">
         <button
           onClick={() => {
@@ -46,8 +66,9 @@ export function BackupSettings({
             accept=".json"
             onChange={async (e) => {
               try {
-                set(config.parse(JSON.parse(await e.target.files![0].text())));
-                open("Faces");
+                confirm(
+                  config.parse(JSON.parse(await e.target.files![0].text())),
+                );
               } catch {
                 notify("Invalid backup");
               }
@@ -56,8 +77,7 @@ export function BackupSettings({
         </label>
         <button
           onClick={() => {
-            set(defaults());
-            open("Faces");
+            confirm(defaults());
           }}
         >
           <RotateCcw />

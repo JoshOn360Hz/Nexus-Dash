@@ -1,16 +1,12 @@
+import { useAutosave } from "./settings/useAutosave";
+import { useDrawer } from "./settings/useDrawer";
 import { usePages, PageDeck } from "./components/PageDeck";
 import { DoorbellPopup, useDoorbell } from "./security/DoorbellPopup";
 import { UpdateBadge } from "./settings/UpdateSettings";
 import { useClimateCommands } from "./climate/useClimateCommands";
 import { useQuery } from "@tanstack/react-query";
 
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-} from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { type Config, afterDark, config, defaults } from "../shared/contracts";
 import type { WeatherState } from "../shared/weather";
 import { FaceView } from "./ambient/FaceView";
@@ -43,12 +39,11 @@ export function App() {
   const { page, nearby, dragging, show, preview } = usePages(
     setupProtect ? "Security" : "Home",
   );
-  let [c, set] = useState(cached),
+  let [saved, set] = useState(cached),
     [modal, open] = useState(setupProtect ? "Protect" : ""),
     [msg, notify] = useState(""),
     [scheduled, switchTo] = useState(""),
     t = useTime(),
-    dialog = useRef<HTMLDialogElement>(null),
     last = useRef(Date.now());
   const {
     locked,
@@ -58,6 +53,13 @@ export function App() {
 
     unlock,
   } = useConnection(path, apply);
+  const { draft, change, saveColours } = useAutosave(
+    path,
+    !!modal,
+    apply,
+    notify,
+  );
+  const c = draft ?? saved;
   let current =
     c.faces.find((x) => x.id === (scheduled || c.active)) || c.faces[0];
   let f = afterDark(c.night, t.toTimeString().slice(0, 5))
@@ -89,29 +91,11 @@ export function App() {
       notify("Local cache full");
     }
   }
-  const motion = useRef<Animation | null>(null);
-  function dismissSettings() {
-    const slide = motion.current;
-    if (
-      !slide ||
-      !slide.currentTime ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return open("");
-    if (slide.playbackRate < 0) return;
-    slide.onfinish = () => open("");
-    slide.playbackRate = -1;
-    slide.play();
-  }
-  async function save(data: Config) {
-    try {
-      apply(await api(path, data, "PUT"));
-      switchTo("");
-      dismissSettings();
-      notify("Saved");
-    } catch {
-      notify("Unable to save · check connection and image size");
-    }
+  const drawer = useDrawer(modal, locked, open);
+  const { dialog, dismissSettings } = drawer;
+  function save(data: Config) {
+    change(data);
+    switchTo("");
   }
   function go(p: string) {
     last.current = Date.now();
@@ -128,31 +112,9 @@ export function App() {
   }
   useEffect(() => {
     if (!msg) return;
-    let timer = setTimeout(() => notify(""), msg === "Saved" ? 1800 : 6500);
+    let timer = setTimeout(() => notify(""), 6500);
     return () => clearTimeout(timer);
   }, [msg]);
-  useLayoutEffect(() => {
-    const el = dialog.current!;
-    if (modal || locked) {
-      notify((previous) => (previous === "Saved" ? "" : previous));
-      el.showModal();
-    } else {
-      el.close();
-      return;
-    }
-    if (locked || matchMedia("(prefers-reduced-motion: reduce)").matches)
-      return;
-    const slide = el.animate(
-      [{ transform: "translateY(-100%)" }, { transform: "translateY(0)" }],
-      { duration: 280, easing: "cubic-bezier(.3, 0, .25, 1)", fill: "both" },
-    );
-    motion.current = slide;
-    return () => {
-      slide.onfinish = null;
-      slide.cancel();
-      motion.current = null;
-    };
-  }, [modal, locked]);
 
   useEffect(() => {
     let time = t.toTimeString().slice(0, 5),
@@ -215,6 +177,7 @@ export function App() {
     step,
     open,
     preview,
+    drawer,
   );
   return (
     <main
@@ -302,10 +265,7 @@ export function App() {
                   online ? (
                     <Lights
                       colours={c.colours}
-                      saveColours={async (colours) => {
-                        const next = await api(path, { ...c, colours }, "PUT");
-                        apply(config.parse(next));
-                      }}
+                      saveColours={(colours) => saveColours({ ...c, colours })}
                       settings={(k) => open(k || "Plugins")}
                       s={visible(s, c)}
                       rooms={() => open("Rooms")}
@@ -344,12 +304,13 @@ export function App() {
             <Editor
               close={dismissSettings}
               initial={c}
+              pending={!!draft}
               tab={modal}
               {...{ save, s, w, online, notify }}
             />
           )
         )}
-        {msg && msg !== "Saved" && (modal || locked) && <output>{msg}</output>}
+        {msg && (modal || locked) && <output>{msg}</output>}
       </dialog>
       {msg && !modal && !locked && <output>{msg}</output>}
     </main>

@@ -127,7 +127,7 @@ export function UpdateSettings({ dirty }: { dirty: boolean }) {
             : "Could not contact the updater. Check the Pi service."}
         </p>
       )}
-      {dirty && available && <p>Save your settings before installing.</p>}
+      {dirty && available && <p>Waiting for settings to be saved.</p>}
       {confirming && (
         <p>
           The dashboard will restart and reload when ready. Keep the Pi powered

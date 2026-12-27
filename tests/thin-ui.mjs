@@ -118,8 +118,17 @@ try {
     name: "Camera " + (i + 1),
     online: false,
   }));
-  await page.route("**/api/**", (route) =>
-    route.fulfill({
+  const writes = [];
+  await page.route("**/api/**", (route) => {
+    if (
+      route.request().method() === "PUT" &&
+      route.request().url().endsWith("/config")
+    ) {
+      const next = route.request().postDataJSON();
+      writes.push(next);
+      return route.fulfill({ json: next });
+    }
+    return route.fulfill({
       json: route.request().url().includes("/places?q=Ab")
         ? [{ location: "Abingdon", lat: 51.67, lon: -1.28 }]
         : route.request().url().includes("plugins")
@@ -127,8 +136,8 @@ try {
           : route.request().url().includes("/weather")
             ? weather
             : config,
-    }),
-  );
+    });
+  });
   await page.routeWebSocket("**/api/events", (ws) =>
     ws.send(
       JSON.stringify({
@@ -333,9 +342,12 @@ try {
       }
       await metrics("Silk");
       await gallery.getByRole("button", { name: "Alpine", exact: true }).tap();
+      assert.equal(await page.locator(".drawerActions .primary").count(), 0);
       await btn("Custom accent").tap();
       await page.getByLabel("Hex colour").fill("#89E6DD");
       await btn("Apply accent").tap();
+      await page.waitForTimeout(480);
+      assert.equal(writes.at(-1).faces[0].accent, "#89E6DD");
       await btn("Theme · Dark").tap();
       await metrics("Themes");
       await gallery.getByRole("button", { name: "Light", exact: true }).tap();
@@ -347,6 +359,18 @@ try {
       await btn("Studio").tap();
       await btn("Theme · Light").tap();
       await gallery.getByRole("button", { name: "Dark", exact: true }).tap();
+    }
+    if (width === 1527) {
+      await btn("Mint").tap();
+      await btn("Back to dashboard").tap();
+      await page.locator(".preferences").waitFor({ state: "hidden" });
+      await btn("Settings").click();
+      await btn("Faces").click();
+      assert.equal(
+        await page.locator(".accentLabel small").textContent(),
+        "Mint",
+      );
+      assert.equal(writes.at(-1).faces[0].accent, "#90d8c5");
     }
     await btn("Apricot").click();
     await btn("Widgets").click();
@@ -505,8 +529,33 @@ try {
       };
       await swipe(height - 14, height - 120);
       await page.locator(".preferences").waitFor({ state: "hidden" });
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      const panel = page.locator("dialog[open]:has(> .preferences)");
+      const checkEdge = async (y) => {
+        await page.mouse.move(740, y, { steps: 4 });
+        const box = await panel.boundingBox();
+        assert.ok(
+          box && Math.abs(box.y + height - (y - 15)) < 2,
+          "drawer edge at " + (box?.y + height) + " for " + y,
+        );
+      };
+      await page.mouse.move(740, 15);
+      await page.mouse.down();
+      await checkEdge(115);
+      await checkEdge(190);
+      await checkEdge(39);
+      await page.mouse.up();
+      await panel.waitFor({ state: "hidden", timeout: 1200 });
+      await page.emulateMedia({ reducedMotion: "reduce" });
       await swipe(15, 120);
       await page.locator(".sectionCards").waitFor();
+      await page.mouse.move(740, height - 14);
+      await page.mouse.down();
+      await page.mouse.move(740, height - 110, { steps: 6 });
+      assert.ok(Math.abs((await panel.boundingBox()).y + 96) < 2);
+      await page.mouse.move(740, height - 24, { steps: 4 });
+      await page.mouse.up();
+      assert.equal((await panel.boundingBox()).y, 0);
       await swipe(height - 14, height - 120);
       await page.locator(".preferences").waitFor({ state: "hidden" });
     }

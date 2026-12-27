@@ -7,6 +7,10 @@ export function useGestures(
   step: (delta: number) => void,
   open: (name: string) => void,
   preview: (direction: number) => void,
+  drawer: {
+    track: (opening: boolean, distance: number) => void;
+    finish: (cancel?: boolean) => void;
+  },
 ): HTMLAttributes<HTMLElement> {
   useDragScroll();
   const press = useRef({
@@ -16,6 +20,8 @@ export function useGestures(
     block: false,
     down: false,
     direction: 0,
+    grip: false,
+    pulling: false,
   });
   useEffect(() => {
     const p = press.current;
@@ -25,6 +31,7 @@ export function useGestures(
     const p = press.current;
     clearTimeout(p.timer);
     p.down = false;
+    p.pulling = false;
     if (p.direction) {
       el.style.removeProperty("--pull");
       el.style.removeProperty("--progress");
@@ -41,18 +48,21 @@ export function useGestures(
       const p = press.current;
       p.block = false;
       const target = e.target as Element;
+      p.grip = !!target.closest(".drawerGrip");
       const strip = target.closest(".cameraRail,.equipment");
       if (strip && strip.scrollWidth > strip.clientWidth) return;
       if (
-        blocked ||
+        (!p.grip && blocked) ||
         e.button !== 0 ||
-        target.closest("input,select,dialog,[role=slider],footer,video")
+        (!p.grip &&
+          target.closest("input,select,dialog,[role=slider],footer,video"))
       )
         return;
+      if (p.grip) target.closest(".drawerGrip")!.setPointerCapture(e.pointerId);
       p.down = true;
       p.x = e.clientX;
       p.y = e.clientY;
-      if (home && !target.closest("header,.settingsPull"))
+      if (!p.grip && home && !target.closest("header,.settingsPull"))
         p.timer = window.setTimeout(() => {
           p.block = true;
           p.down = false;
@@ -64,9 +74,20 @@ export function useGestures(
       if (!p.down || !e.isPrimary) return;
       const dx = e.clientX - p.x,
         dy = e.clientY - p.y;
-      if (Math.hypot(dx, dy) < 12 && !p.direction) return;
+      if (Math.hypot(dx, dy) < 6 && !p.direction && !p.pulling) return;
       clearTimeout(p.timer);
       p.block = true;
+      if (
+        p.pulling ||
+        (!p.direction &&
+          (p.grip || (!blocked && p.y < 72 && dy > 0 && dy > Math.abs(dx))))
+      ) {
+        if (!p.pulling && !p.grip)
+          e.currentTarget.setPointerCapture(e.pointerId);
+        p.pulling = true;
+        drawer.track(!p.grip, dy);
+        return;
+      }
       if (blocked) return release(e.currentTarget);
       if (!p.direction && Math.abs(dx) < Math.abs(dy) * 1.6) return;
       if (!p.direction) e.currentTarget.setPointerCapture(e.pointerId);
@@ -84,13 +105,22 @@ export function useGestures(
       }
     },
     onPointerCancel: (e) => {
-      if (e.isPrimary) release(e.currentTarget);
+      if (e.isPrimary) {
+        if (press.current.pulling) drawer.finish(true);
+        release(e.currentTarget);
+      }
     },
     onPointerUp: (e) => {
       const p = press.current;
       if (!p.down || !e.isPrimary) return;
       const dx = e.clientX - p.x,
         dy = e.clientY - p.y;
+      if (p.pulling) {
+        drawer.track(!p.grip, dy);
+        drawer.finish();
+        release(e.currentTarget);
+        return;
+      }
       release(e.currentTarget);
       if (blocked || (e.target as Element).closest("[data-mouse-dragging]"))
         return;
